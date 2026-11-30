@@ -76,6 +76,10 @@
     <!-- ທີ່ຢູ່ ແລະ ພິກັດ -->
     <div class="card">
       <h2>ທີ່ຢູ່ ແລະ ພິກັດ</h2>
+      <div class="grid2">
+        <label>ແຂວງ *<select id="fProv"></select></label>
+        <label>ເມືອງ *<select id="fDist"></select></label>
+      </div>
       <label>ທີ່ຢູ່ *<textarea id="fAddress" autocomplete="street-address"></textarea></label>
       <div class="muted" style="margin-top:10px">ປັກໂລເຄຊັນ * — ແຕະໃນແຜນທີ່ ຫຼື ລາກໝຸດສີແດງເພື່ອປັບຈຸດ</div>
       <div class="muted" id="locStatus">ຍັງບໍ່ໄດ້ປັກພິກັດ</div>
@@ -186,6 +190,24 @@
     const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
     return r.json();
   }
+
+  // ===== ແຂວງ ແລະ ເມືອງ (ລາຍຊື່ດຽວກັນກັບໜ້າລູກຄ້າ) =====
+  let geoList = [];
+  function fillDist() {
+    const g = geoList.find(function (x) { return x.p === $("fProv").value; });
+    $("fDist").innerHTML = '<option value="">— ເລືອກເມືອງ —</option>' +
+      (g ? g.d.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join("") : "");
+  }
+  function fillProv() {
+    $("fProv").innerHTML = '<option value="">— ເລືອກແຂວງ —</option>' +
+      geoList.map(function (g) { return '<option>' + esc(g.p) + '</option>'; }).join("");
+    fillDist();
+  }
+  $("fProv").addEventListener("change", fillDist);
+  fetch(API + "?type=geo").then(function (r) { return r.json(); }).then(function (r) {
+    geoList = (r && r.geo) || [];
+    fillProv();
+  }).catch(function () {});
 
   // ===== ປະເພດບໍລິການ =====
   function fillServices() {
@@ -381,6 +403,9 @@
     if (!last) return { error: "ກະລຸນາໃສ່ນາມສະກຸນ" };
     const biz = $("fBiz").value.trim();
     if (service === "shop" && !biz) return { error: "ກະລຸນາໃສ່ຊື່ຮ້ານ" };
+    const province = $("fProv").value, district = $("fDist").value;
+    if (!province) return { error: "ກະລຸນາເລືອກແຂວງ" };
+    if (!district) return { error: "ກະລຸນາເລືອກເມືອງ" };
     const address = $("fAddress").value.trim();
     if (!address) return { error: "ກະລຸນາໃສ່ທີ່ຢູ່" };
     const lat = parseFloat($("fLat").value), lng = parseFloat($("fLng").value);
@@ -407,6 +432,8 @@
         lastName: last,
         businessName: biz,
         address: address,
+        province: province,
+        district: district,
         lat: lat,
         lng: lng,
         phones: phones,
@@ -425,6 +452,7 @@
       firstName: "ກະລຸນາໃສ່ຊື່ ແລະ ນາມສະກຸນ",
       business: "ກະລຸນາໃສ່ຊື່ຮ້ານ",
       address: "ກະລຸນາໃສ່ທີ່ຢູ່",
+      district: "ກະລຸນາເລືອກແຂວງ ແລະ ເມືອງໃຫ້ຖືກຕ້ອງ",
       pin: "ກະລຸນາປັກພິກັດໃນແຜນທີ່",
       phone: "ກະລຸນາໃສ່ເບີໂທຫຼັກ (8–11 ຕົວເລກ)",
       email: "ອີເມວບໍ່ຖືກຕ້ອງ",
