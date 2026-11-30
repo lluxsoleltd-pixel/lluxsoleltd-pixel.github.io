@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLUX-e ເຈົ້າຂອງທີ່ດິນ</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --red:#d83d3d; --green:#3f7a55; --green2:#2f6446; --muted:#d7ebdc; }
+  * { box-sizing: border-box; }
+  html, body { max-width:100%; overflow-x:hidden; }
+  body { margin:0; background:var(--red); color:#fff; font-family: system-ui, -apple-system, "Noto Sans Lao", sans-serif; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:6px 0 12px; }
+  .card { background:var(--green); border-radius:14px; padding:14px; margin-bottom:12px; min-width:0; }
+  .card h2 { font-size:17px; margin:0 0 10px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:6px 0; flex-wrap:wrap; }
+  .muted { color:var(--muted); font-size:14px; overflow-wrap:anywhere; }
+  label { display:block; font-size:14px; margin-top:10px; }
+  input, select, textarea { display:block; width:100%; max-width:100%; padding:11px; font-size:16px; margin-top:4px; border:1px solid #9bc7a9; border-radius:10px; background:#fff; color:#1d2330; }
+  textarea { min-height:70px; }
+  button { width:100%; padding:12px; border:0; border-radius:12px; background:#fff; color:#1d2330; font-size:16px; font-weight:700; cursor:pointer; margin-top:10px; }
+  button:disabled { opacity:.6; cursor:default; }
+  button.blue { background:#2563eb; color:#fff; }
+  button.ghost { background:transparent; color:#fff; border:1px solid #fff; }
+  button.small { width:auto; padding:7px 12px; font-size:14px; margin:0; }
+  a.btnlink { display:block; text-align:center; padding:10px; border-radius:12px; background:#fff; color:#1d2330; text-decoration:none; font-weight:700; margin-top:8px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .photos { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; }
+  .photos .ph { position:relative; min-width:0; }
+  .photos img { width:100%; height:90px; object-fit:cover; border-radius:10px; display:block; background:#2f6446; }
+  .photos .x { position:absolute; top:4px; right:4px; width:auto; margin:0; padding:2px 8px; font-size:14px; background:#dc2626; color:#fff; border-radius:999px; }
+  .land { display:block; background:var(--green2); border-radius:12px; padding:10px; margin-bottom:8px; min-width:0; }
+  .land-top { display:flex; gap:12px; align-items:flex-start; min-width:0; }
+  .land-top img { width:76px; height:76px; border-radius:10px; object-fit:cover; background:#fff3; flex:none; }
+  .land-top > div { flex:1; min-width:0; }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .actions button { flex:1 1 auto; }
+  .bk { background:var(--green2); border-radius:12px; padding:10px; margin-bottom:8px; min-width:0; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:999px; background:#fff; color:#1d2330; font-size:12px; font-weight:700; margin-top:4px; }
+  .tag.warn { background:#fbbf24; }
+  .tag.ok { background:#65d07a; color:#fff; }
+  .tag.bad { background:#dc2626; color:#fff; }
+  .tag.sold { background:#1d2330; color:#fff; }
+  .msg { min-height:20px; font-size:14px; margin-top:8px; overflow-wrap:anywhere; }
+  .hidden { display:none !important; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; }
+  .tabs button { width:auto; flex:1; margin:0; padding:10px 4px; font-size:14px; white-space:nowrap; background:#2f6446; color:#fff; border:1px solid #9bc7a9; }
+  .tabs button.on { background:#fff; color:#1d2330; }
+  .badge { display:inline-block; min-width:20px; padding:0 6px; border-radius:999px; background:#dc2626; color:#fff; font-size:12px; margin-left:4px; }
+  .sub { background:#2f6446; border-radius:12px; padding:10px; margin-top:8px; }
+  .big { font-size:24px; font-weight:800; }
+  .qr { width:180px; max-width:60%; border-radius:10px; background:#fff; display:block; margin:8px 0; }
+  .notice { background:#fef3c7; color:#1d2330; border-radius:10px; padding:10px; font-size:14px; margin-top:8px; }
+  @media (max-width:420px) {
+    .grid2, .grid3 { grid-template-columns:1fr; }
+    .photos { grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ເຈົ້າຂອງທີ່ດິນ</h1>
+
+  <!-- ເຂົ້າສູ່ລະບົບ -->
+  <div id="loginBox" class="card">
+    <h2>ເຂົ້າສູ່ລະບົບ</h2>
+    <label>ຊື່ເຈົ້າຂອງ<input id="oName" autocomplete="username"></label>
+    <label>PIN<input id="oPin" type="password" inputmode="numeric" autocomplete="current-password"></label>
+    <button id="btnLogin" class="blue">ເຂົ້າສູ່ລະບົບ</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <div id="mainBox" class="hidden">
+    <div class="card">
+      <div class="row"><b id="whoTxt"></b><button class="small ghost" id="btnLogout">ອອກ</button></div>
+      <div class="muted">ເບີຕິດຕໍ່: <span id="ownPhone">-</span></div>
+    </div>
+
+    <div class="tabs">
+      <button data-tab="list" class="on">ທີ່ດິນຂອງຂ້ອຍ</button>
+      <button data-tab="deal">ຄຳຂໍ<span id="dealBadge"></span></button>
+      <button data-tab="debt">ໜີ້ LLUX</button>
+      <button data-tab="profile">ໂປຣໄຟລ໌</button>
+    </div>
+
+    <!-- ທີ່ດິນຂອງຂ້ອຍ -->
+    <div class="card" id="listCard">
+      <div class="row"><h2 style="margin:0">ລາຍການທີ່ດິນຂອງຂ້ອຍ</h2><button class="small blue" id="btnNew">+ ເພີ່ມທີ່ດິນ</button></div>
+      <div id="listMsg" class="msg"></div>
+      <div id="listBox" class="muted">ກຳລັງໂຫລດ...</div>
+    </div>
+
+    <!-- ຟອມ (ເພີ່ມ / ແກ້ໄຂ / ຈັດການຮູບ ແລະ ເອກະສານ) -->
+    <div class="card hidden" id="formCard">
+      <div class="row"><h2 style="margin:0" id="formTitle">ເພີ່ມທີ່ດິນ</h2><button class="small ghost" id="btnFormClose">ປິດ</button></div>
+
+      <div id="fieldsBox">
+        <label>ຊື່ປ່ອງ / ຫົວຂໍ້<input id="fTitle" placeholder="ເຊັ່ນ ດິນໃກ້ຕະຫຼາດ"></label>
+        <label>ປະເພດທີ່ດິນ<select id="fLandType"></select></label>
+        <div class="grid2">
+          <label>ແຂວງ<select id="fProv"></select></label>
+          <label>ເມືອງ<select id="fDist"></select></label>
+        </div>
+        <label>ຊື່ບ້ານ<input id="fVillage" placeholder="ພິມຊື່ບ້ານ"></label>
+
+        <div class="muted" style="margin-top:10px">ປັກໂລເຄຊັນ (ຈຳເປັນ)</div>
+        <div class="muted" id="locStatus">ຍັງບໍ່ໄດ້ປັກພິກັດ</div>
+        <input type="hidden" id="fLat"><input type="hidden" id="fLng">
+        <button id="btnGeo" class="ghost">ໃຊ້ຕຳແໜ່ງປັດຈຸບັນ</button>
+        <button id="btnPin" class="ghost">ເລືອກປັກມຸກຕຳແໜ່ງ</button>
+        <div id="pinBox" class="sub hidden">
+          <div class="muted">ແຕະໃນແຜນທີ່ເພື່ອປັກມຸກ, ຫຼື ລາກໝຸດສີແດງເພື່ອປັບຈຸດ. ພິກັດຈະຖືກບັນທຶກເມື່ອກົດບັນທຶກທີ່ດິນ.</div>
+          <div id="pinMap" style="height:280px;border-radius:10px;margin-top:8px"></div>
+        </div>
+        <a id="fMap" class="btnlink hidden" target="_blank" rel="noopener">ເປີດໃນ Google Maps</a>
+
+        <label>ເນື້ອທີ່ (ແມັດກາເລ)<input id="fArea" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>ປະເພດລາຍການ
+          <select id="fListing">
+            <option value="sale">ຂາຍ</option>
+            <option value="rent">ເຊົ່າ</option>
+            <option value="both">ທັງສອງ</option>
+          </select>
+        </label>
+
+        <div id="salePriceBox" class="sub">
+          <div class="muted">ລາຄາຂາຍ ຕໍ່ແມັດກາເລ (ກີບ ຕ້ອງໃສ່)</div>
+          <div class="grid3">
+            <label>ກີບ<input id="sKip" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>ບາດ<input id="sBaht" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>ໂດລາ<input id="sUsd" type="number" min="0" step="any" inputmode="decimal"></label>
+          </div>
+        </div>
+
+        <div id="rentPriceBox" class="sub">
+          <div class="muted">ລາຄາເຊົ່າ ຕໍ່ແມັດກາເລ ຕໍ່ປີ (ກີບ ຕ້ອງໃສ່)</div>
+          <div class="grid3">
+            <label>ກີບ<input id="rKip" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>ບາດ<input id="rBaht" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>ໂດລາ<input id="rUsd" type="number" min="0" step="any" inputmode="decimal"></label>
+          </div>
+        </div>
+
+        <label>ລາຍລະອຽດ<textarea id="fDesc"></textarea></label>
+        <button id="btnSave" class="blue">ບັນທຶກທີ່ດິນ</button>
+        <div id="saveMsg" class="msg"></div>
+      </div>
+
+      <div id="mediaBox" class="hidden">
+        <h2 style="margin-top:14px">ຮູບທີ່ດິນ</h2>
+        <div class="muted">ຕ້ອງມີຢ່າງໜ້ອຍ 5 ຮູບ ເພື່ອໃຫ້ແອດມິນອະນຸມັດ (ສູງສຸດ 30 ຮູບ)</div>
+        <div id="photoCount" class="big" style="font-size:18px;margin-top:6px">ຮູບ 0/5 ຂັ້ນຕ່ຳ</div>
+        <input type="file" id="photoFile" accept="image/*" multiple hidden>
+        <button id="btnPhoto" class="blue">ເພີ່ມຮູບ</button>
+        <div id="photoMsg" class="msg"></div>
+        <div id="photos" class="photos"></div>
+
+        <h2 style="margin-top:16px" id="docSection">ເອກະສານໃບຕາດິນ</h2>
+        <div class="notice">ເອກະສານນີ້ເປັນສ່ວນຕົວ ມີແຕ່ແອດມິນ LLUX ເທົ່ານັ້ນທີ່ເຫັນ ເພື່ອກວດສອບກ່ອນຈະສະແດງປ່ອງໃນແອັບ. ຕ້ອງມີຢ່າງໜ້ອຍ 1 ໄຟລ໌.</div>
+        <div style="margin-top:8px">ອັບໂຫລດແລ້ວ: <b id="docCount">0</b> ໄຟລ໌</div>
+        <div class="muted">ຮັບ PDF, JPG ຫຼື PNG ບໍ່ເກີນ 5MB</div>
+        <input type="file" id="docFile" accept="application/pdf,image/jpeg,image/png" hidden>
+        <button id="btnDoc" class="blue">ອັບໂຫລດເອກະສານ</button>
+        <div id="docMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- ຄຳຂໍຊື້ / ເຊົ່າ -->
+    <div class="card hidden" id="dealCard">
+      <h2>ຄຳຂໍຊື້ / ເຊົ່າ</h2>
+      <div id="dealMsg" class="msg"></div>
+      <div id="dealList" class="muted">ກຳລັງໂຫລດ...</div>
+    </div>
+
+    <!-- ໜີ້ LLUX -->
+    <div class="card hidden" id="debtCard">
+      <h2>ໜີ້ທີ່ຕ້ອງຊຳລະໃຫ້ LLUX</h2>
+      <div class="muted">ຄ້າງຊຳລະ</div>
+      <div class="big" id="debtDue">0 ກີບ</div>
+      <div id="qrBox"></div>
+      <h2 style="margin-top:14px">ລາຍການ</h2>
+      <div id="debtList" class="muted"></div>
+    </div>
+
+    <!-- ໂປຣໄຟລ໌ -->
+    <div class="card hidden" id="profileCard">
+      <h2>ຂໍ້ມູນເຈົ້າຂອງ</h2>
+      <div id="pBox"></div>
+      <div class="notice">ຖ້າຕ້ອງການແກ້ໄຂຂໍ້ມູນ ຫຼື ປ່ຽນ PIN ກະລຸນາຕິດຕໍ່ LLUX.</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  const API = "https://script.google.com/macros/s/AKfycbySjDcvpFS8AD4NkOGlv06LQfTWQ9WBCxh72XM8d-TNI4yRsyaIkMz_lg78DN0ccqSaBQ/exec";
+  const $ = function (id) { return document.getElementById(id); };
+  const KEY = "llux_land_owner";
+  const DEFAULT_LAND_TYPES = ["ດິນພ້ອມເຮືອນ", "ດິນປຸກສ້າງໃນເທດສະບານ", "ດິນປຸກສ້າງເຂດຊານເມືອງ", "ດິນກະສິກຳເຂດຊານເມືອງ", "ດິນປຸກຝັ່ງ ແລະ ລ້ຽງສັດ"];
+  const MIN_PHOTOS = 5, MAX_PHOTOS = 30, MAX_DOCS = 10, MAX_DOC_BYTES = 5 * 1024 * 1024;
+  const DOC_MIMES = ["application/pdf", "image/jpeg", "image/png"];
+
+  let owner = null, info = null, lands = [], deals = [], landTypes = DEFAULT_LAND_TYPES.slice(), geoList = [];
+  let editing = null, formMode = "new";
+  let pinMap = null, pinMarker = null;
+
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function clearSaved() { try { localStorage.removeItem(KEY); } catch (e) {} }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(n) { return Number(n || 0).toLocaleString("en-US"); }
+  function money(n) { return num(n) + " ກີບ"; }
+  function moneyCur(n, cur) { return num(n) + " " + (CUR_LABEL[cur] || ""); }
+  function telHref(p) { return "tel:" + String(p || "").replace(/[^\d+]/g, ""); }
+  function waHref(p) {
+    let d = String(p || "").replace(/\D/g, "");
+    if (d.charAt(0) === "0") d = d.slice(1);
+    if (d.indexOf("856") !== 0) d = "856" + d;
+    return "https://wa.me/" + d;
+  }
+  async function getJson(url) { const r = await fetch(url, { cache: "no-store" }); return r.json(); }
+  async function post(body) {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    return r.json();
+  }
+  function qs(type, extra) {
+    return API + "?type=" + type + "&ownerName=" + encodeURIComponent(owner.name) + "&pin=" + encodeURIComponent(owner.pin) + (extra || "");
+  }
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", 0.82).split(",")[1]);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("img")); };
+      img.src = url;
+    });
+  }
+  function readAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => { const s = String(fr.result || ""); resolve(s.slice(s.indexOf(",") + 1)); };
+      fr.onerror = () => reject(fr.error || new Error("read"));
+      fr.readAsDataURL(file);
+    });
+  }
+
+  const CUR_LABEL = { kip: "ກີບ", baht: "ບາດ", usd: "ໂດລາ" };
+  const LISTING_LABEL = { sale: "ຂາຍ", rent: "ເຊົ່າ", both: "ທັງສອງ" };
+  const STATUS = {
+    pending:   { text: "ລໍຖ້າແອດມິນອະນຸມັດ", cls: "" },
+    active:    { text: "ສະແດງຢູ່ໃນແອັບ", cls: "ok" },
+    hidden:    { text: "ປິດຊົ່ວຄາວ", cls: "warn" },
+    rejected:  { text: "ຖືກປະຕິເສດ (ແກ້ໄຂ ແລ້ວສົ່ງໃໝ່)", cls: "bad" },
+    suspended: { text: "ຖືກລະງັບໂດຍ LLUX", cls: "bad" },
+    sold:      { text: "ຂາຍແລ້ວ", cls: "sold" }
+  };
+  const DEAL_STATUS = { pending: "ລໍຖ້າຢືນຢັນ", confirmed: "ຢືນຢັນແລ້ວ", cancelled: "ຍົກເລີກ", closed: "ປິດແລ້ວ" };
+  const REASON = {
+    auth: "ຊື່ ຫຼື PIN ບໍ່ຖືກຕ້ອງ",
+    landType: "ເລືອກປະເພດທີ່ດິນກ່ອນ",
+    listing: "ເລືອກປະເພດລາຍການກ່ອນ",
+    title: "ໃສ່ຊື່ປ່ອງກ່ອນ",
+    village: "ໃສ່ຊື່ບ້ານກ່ອນ",
+    district: "ເລືອກແຂວງ ແລະ ເມືອງກ່ອນ",
+    pin: "ກະລຸນາປັກພິກັດໃນແຜນທີ່ກ່ອນ",
+    area: "ໃສ່ເນື້ອທີ່ໃຫ້ຖືກຕ້ອງ",
+    salePrice: "ໃສ່ລາຄາຂາຍເປັນກີບ",
+    rentPrice: "ໃສ່ລາຄາເຊົ່າເປັນກີບ",
+    notfound: "ບໍ່ພົບລາຍການນີ້",
+    notyours: "ລາຍການນີ້ບໍ່ແມ່ນຂອງທ່ານ",
+    sold: "ລາຍການນີ້ຂາຍແລ້ວ ແກ້ໄຂບໍ່ໄດ້",
+    status: "ສະຖານະບໍ່ຖືກຕ້ອງ",
+    notallowed: "ດຳເນີນການນີ້ບໍ່ໄດ້ໃນສະຖານະປັດຈຸບັນ",
+    notpending: "ຄຳຂໍນີ້ບໍ່ຢູ່ໃນສະຖານະລໍຖ້າແລ້ວ",
+    rentbusy: "ຊ່ວງເວລານີ້ມີຜູ້ເຊົ່າແລ້ວ",
+    image: "ຮູບບໍ່ຖືກຕ້ອງ",
+    limit: "ເກີນຈຳນວນທີ່ອະນຸຍາດແລ້ວ",
+    mime: "ຮັບສະເພາະ PDF, JPG ຫຼື PNG",
+    size: "ໄຟລ໌ໃຫຍ່ເກີນ 5MB"
+  };
+  function reasonMsg(r) { return REASON[r] || ("ບໍ່ສຳເລັດ, ລອງໃໝ່" + (r ? " (" + r + ")" : "")); }
+  function statusInfo(s) { return STATUS[s] || { text: esc(s), cls: "" }; }
+  function provLine(l) { return [l.province, l.district, l.village].filter(Boolean).join(" · "); }
+
+  // ===== ເຂົ້າ/ອອກ =====
+  async function login() {
+    const name = $("oName").value.trim(), pin = $("oPin").value.trim();
+    if (!name || !pin) { $("loginMsg").textContent = "ກະລຸນາປ້ອນຊື່ ແລະ PIN"; return; }
+    $("loginMsg").textContent = "ກຳລັງກວດ...";
+    owner = { name: name, pin: pin };
+    try {
+      const res = await getJson(qs("landownerinfo"));
+      if (!res || !res.ok) {
+        owner = null;
+        $("loginMsg").textContent = res && res.reason === "auth" ? "ຊື່ ຫຼື PIN ບໍ່ຖືກຕ້ອງ" : "ບໍ່ສຳເລັດ, ລອງໃໝ່";
+        return;
+      }
+      save(KEY, owner);
+      enterApp(res);
+    } catch (e) { owner = null; $("loginMsg").textContent = "ເຊື່ອມຕໍ່ບໍ່ໄດ້"; }
+  }
+  function enterApp(res) {
+    applyInfo(res);
+    $("loginBox").classList.add("hidden");
+    $("mainBox").classList.remove("hidden");
+    $("whoTxt").textContent = "ສະບາຍດີ " + owner.name;
+    showTab("list");
+  }
+  function applyInfo(res) {
+    info = res;
+    lands = res.lands || [];
+    deals = res.deals || [];
+    if (res.landTypes && res.landTypes.length) landTypes = res.landTypes;
+    fillLandTypeSelect();
+    renderLands();
+    renderDeals();
+    renderDebt();
+    renderProfile();
+  }
+  function logout() { clearSaved(); location.reload(); }
+  async function refresh() {
+    if (!owner) return;
+    try {
+      const res = await getJson(qs("landownerinfo"));
+      if (res && res.ok) applyInfo(res);
+    } catch (e) {}
+  }
+
+  // ===== ແຖບ =====
+  function showTab(t) {
+    document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
+    $("listCard").classList.toggle("hidden", t !== "list");
+    $("formCard").classList.add("hidden");
+    $("dealCard").classList.toggle("hidden", t !== "deal");
+    $("debtCard").classList.toggle("hidden", t !== "debt");
+    $("profileCard").classList.toggle("hidden", t !== "profile");
+  }
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+  // ===== ລາຍການທີ່ດິນ =====
+  function renderLands() {
+    $("listBox").innerHTML = lands.length ? lands.map(function (l) {
+      const st = statusInfo(l.status);
+      const photo = l.photos && l.photos[0] ? '<img src="' + esc(l.photos[0]) + '" alt="">' : '<img alt="">';
+      const canEdit = l.status !== "sold";
+      const canToggle = l.status === "active" || l.status === "hidden";
+      const id = esc(l.landId);
+      return '<div class="land">' +
+        '<div class="land-top">' + photo +
+          '<div><b>' + esc(l.title) + '</b>' +
+          '<div class="muted">' + esc(l.landType) + '</div>' +
+          '<div class="muted">' + esc(provLine(l)) + '</div>' +
+          '<div class="muted">' + num(l.areaSqm) + ' ແມັດກາເລ · ' + esc(LISTING_LABEL[l.listing] || l.listing) + '</div>' +
+          '<span class="tag ' + st.cls + '">' + st.text + '</span>' +
+          '<div class="muted">ຮູບ ' + ((l.photos || []).length) + '/' + MIN_PHOTOS + ' · ເອກະສານ ' + (l.docCount || 0) + ' ໄຟລ໌</div>' +
+          '</div></div>' +
+        '<div class="actions">' +
+          (canEdit ? '<button class="small blue" data-act="edit" data-id="' + id + '">ແກ້ໄຂ</button>' : '') +
+          (canToggle ? '<button class="small" data-act="toggle" data-id="' + id + '" data-next="' + (l.status === "active" ? "hidden" : "active") + '">' +
+            (l.status === "active" ? "ປິດການສະແດງ" : "ເປີດການສະແດງ") + '</button>' : '') +
+          '<button class="small ghost" data-act="photos" data-id="' + id + '">ຈັດການຮູບ</button>' +
+          '<button class="small ghost" data-act="docs" data-id="' + id + '">ເອກະສານ</button>' +
+        '</div></div>';
+    }).join("") : '<div class="muted">ຍັງບໍ່ມີທີ່ດິນ, ກົດ "+ ເພີ່ມທີ່ດິນ"</div>';
+  }
+  function findLand(id) { return lands.find(function (x) { return x.landId === id; }); }
+  $("listBox").addEventListener("click", async function (ev) {
+    const b = ev.target.closest("button[data-act]");
+    if (!b || !owner) return;
+    const l = findLand(b.dataset.id);
+    if (!l) return;
+    const act = b.dataset.act;
+    if (act === "edit") { openForm(l, "edit"); return; }
+    if (act === "photos") { openForm(l, "media"); return; }
+    if (act === "docs") { openForm(l, "media", true); return; }
+    if (act === "toggle") {
+      const next = b.dataset.next;
+      const msg = next === "active" ? "ເປີດການສະແດງທີ່ດິນນີ້ໃນແອັບ?" : "ປິດການສະແດງທີ່ດິນນີ້ຊົ່ວຄາວ?";
+      if (!confirm(msg)) return;
+      b.disabled = true;
+      $("listMsg").textContent = "ກຳລັງອັບເດດ...";
+      try {
+        const res = await post({ type: "landstatus", ownerName: owner.name, pin: owner.pin, landId: l.landId, status: next });
+        if (res && res.ok) { $("listMsg").textContent = "ອັບເດດແລ້ວ"; await refresh(); }
+        else { $("listMsg").textContent = reasonMsg(res && res.reason); b.disabled = false; }
+      } catch (e) { $("listMsg").textContent = "ເຊື່ອມຕໍ່ບໍ່ໄດ້"; b.disabled = false; }
+    }
+  });
+
+  // ===== ຟອມ =====
+  function fillLandTypeSelect() {
+    const cur = $("fLandType").value;
+    $("fLandType").innerHTML = '<option value="">— ເລືອກປະເພດ —</option>' + landTypes.map((t) => '<option>' + esc(t) + '</option>').join("");
+    if (cur) $("fLandType").value = cur;
+  }
+  function fillProvSelect() {
+    $("fProv").innerHTML = '<option value="">— ເລືອກແຂວງ —</option>' + geoList.map((g) => '<option>' + esc(g.p) + '</option>').join("");
+  }
+  function fillDistSelect() {
+    const g = geoList.find((x) => x.p === $("fProv").value);
+    $("fDist").innerHTML = '<option value="">— ເລືອກເມືອງ —</option>' + (g ? g.d.map((x) => '<option>' + esc(x) + '</option>').join("") : "");
+  }
+  $("fProv").addEventListener("change", fillDistSelect);
+  $("fListing").addEventListener("change", updateListingVisibility);
+  function updateListingVisibility() {
+    const v = $("fListing").value;
+    $("salePriceBox").classList.toggle("hidden", v === "rent");
+    $("rentPriceBox").classList.toggle("hidden", v === "sale");
+  }
+  getJson(API + "?type=geo")
+    .then((r) => { geoList = (r && r.geo) || []; fillProvSelect(); })
+    .catch(() => { $("saveMsg").textContent = "ໂຫລດລາຍຊື່ແຂວງບໍ່ໄດ້ ລອງໃໝ່ພາຍຫຼັງ"; });
+
+  function setPriceFields(prefix, p) {
+    p = p || {};
+    $(prefix + "Kip").value = p.kip ? p.kip : "";
+    $(prefix + "Baht").value = p.baht ? p.baht : "";
+    $(prefix + "Usd").value = p.usd ? p.usd : "";
+  }
+  function readPrices(prefix) {
+    const f = function (k) { return Math.max(0, Number($(prefix + k).value) || 0); };
+    return { kip: f("Kip"), baht: f("Baht"), usd: f("Usd") };
+  }
+  const ZERO_PRICES = { kip: 0, baht: 0, usd: 0 };
+
+  function openForm(l, mode, scrollDocs) {
+    editing = l ? { landId: l.landId, photos: (l.photos || []).slice(), docCount: l.docCount || 0 } : null;
+    formMode = mode;
+    $("formCard").classList.remove("hidden");
+    $("formTitle").textContent = mode === "new" ? "ເພີ່ມທີ່ດິນ" : (mode === "edit" ? "ແກ້ໄຂທີ່ດິນ" : "ຈັດການຮູບ ແລະ ເອກະສານ");
+    $("fieldsBox").classList.toggle("hidden", mode === "media");
+    $("mediaBox").classList.toggle("hidden", !editing);
+    $("fTitle").value = l ? l.title : "";
+    fillLandTypeSelect();
+    $("fLandType").value = l ? l.landType : "";
+    $("fProv").value = l && l.province ? l.province : "";
+    fillDistSelect();
+    if (l && l.district) $("fDist").value = l.district;
+    $("fVillage").value = l ? (l.village || "") : "";
+    $("fLat").value = l && l.lat != null ? l.lat : "";
+    $("fLng").value = l && l.lng != null ? l.lng : "";
+    $("fArea").value = l ? (l.areaSqm || "") : "";
+    $("fListing").value = l ? l.listing : "sale";
+    setPriceFields("s", l ? l.salePrices : null);
+    setPriceFields("r", l ? l.rentPrices : null);
+    $("fDesc").value = l ? (l.description || "") : "";
+    updateListingVisibility();
+    if (pinMarker && pinMap) { pinMap.removeLayer(pinMarker); }
+    pinMarker = null;
+    $("pinBox").classList.add("hidden");
+    $("saveMsg").textContent = "";
+    $("photoMsg").textContent = "";
+    $("docMsg").textContent = "";
+    updateMapLink();
+    renderPhotos();
+    renderDocs();
+    const target = scrollDocs ? $("docSection") : $("formCard");
+    target.scrollIntoView({ behavior: "smooth" });
+  }
+  $("btnNew").addEventListener("click", () => openForm(null, "new"));
+  $("btnFormClose").addEventListener("click", () => { $("formCard").classList.add("hidden"); editing = null; });
+
+  // ===== ປັກມຸກ (OpenStreetMap) =====
+  function updateMapLink() {
+    const lat = $("fLat").value.trim(), lng = $("fLng").value.trim();
+    const a = $("fMap");
+    if (lat && lng) {
+      $("locStatus").textContent = "ພິກັດ: " + lat + ", " + lng;
+      a.href = "https://maps.google.com/?q=" + encodeURIComponent(lat + "," + lng);
+      a.classList.remove("hidden");
+    } else {
+      $("locStatus").textContent = "ຍັງບໍ່ໄດ້ປັກພິກັດ";
+      a.classList.add("hidden");
+    }
+  }
+  function placePin(lat, lng) {
+    if (!pinMap) return;
+    if (!pinMarker) {
+      pinMarker = L.marker([lat, lng], { draggable: true }).addTo(pinMap);
+      pinMarker.on("dragend", () => { const p = pinMarker.getLatLng(); setLoc(p.lat.toFixed(6), p.lng.toFixed(6)); });
+    } else pinMarker.setLatLng([lat, lng]);
+  }
+  function setLoc(lat, lng) {
+    $("fLat").value = lat; $("fLng").value = lng; updateMapLink();
+    placePin(parseFloat(lat), parseFloat(lng));
+  }
+  function openPinMap() {
+    $("pinBox").classList.remove("hidden");
+    if (!pinMap) {
+      if (typeof L === "undefined") { $("saveMsg").textContent = "ແຜນທີ່ໂຫລດບໍ່ໄດ້ ລອງໃໝ່"; return; }
+      pinMap = L.map("pinMap").setView([17.9757, 102.6331], 13);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(pinMap);
+      pinMap.on("click", (e) => setLoc(e.latlng.lat.toFixed(6), e.latlng.lng.toFixed(6)));
+    }
+    setTimeout(() => pinMap.invalidateSize(), 150);
+    const lat = parseFloat($("fLat").value), lng = parseFloat($("fLng").value);
+    if (!isNaN(lat) && !isNaN(lng)) { placePin(lat, lng); pinMap.setView([lat, lng], 17); }
+  }
+  $("btnPin").addEventListener("click", () => {
+    if ($("pinBox").classList.contains("hidden")) openPinMap(); else $("pinBox").classList.add("hidden");
+  });
+  $("btnGeo").addEventListener("click", () => {
+    if (!navigator.geolocation) { $("saveMsg").textContent = "ເບຣາວເຊີນີ້ບໍ່ຮອງຮັບຕຳແໜ່ງ"; return; }
+    $("saveMsg").textContent = "ກຳລັງຫາຕຳແໜ່ງ...";
+    navigator.geolocation.getCurrentPosition((pos) => {
+      setLoc(pos.coords.latitude.toFixed(6), pos.coords.longitude.toFixed(6));
+      if (pinMap) pinMap.setView([pos.coords.latitude, pos.coords.longitude], 17);
+      $("saveMsg").textContent = "ໄດ້ຕຳແໜ່ງປັດຈຸບັນແລ້ວ, ກົດບັນທຶກ";
+    }, () => { $("saveMsg").textContent = "ຫາຕຳແໜ່ງບໍ່ໄດ້"; }, { enableHighAccuracy: true, timeout: 15000 });
+  });
+
+  // ===== ບັນທຶກທີ່ດິນ =====
+  function buildSaveBody() {
+    const listing = $("fListing").value;
+    const title = $("fTitle").value.trim(), village = $("fVillage").value.trim();
+    const landType = $("fLandType").value, province = $("fProv").value, district = $("fDist").value;
+    const lat = parseFloat($("fLat").value), lng = parseFloat($("fLng").value);
+    const area = Number($("fArea").value);
+    const sale = listing !== "rent", rent = listing !== "sale";
+    const sKip = readPrices("s").kip, rKip = readPrices("r").kip;
+    let err = "";
+    if (!title) err = "ໃສ່ຊື່ປ່ອງກ່ອນ";
+    else if (!landType) err = "ເລືອກປະເພດທີ່ດິນກ່ອນ";
+    else if (!province || !district) err = "ເລືອກແຂວງ ແລະ ເມືອງກ່ອນ";
+    else if (!village) err = "ໃສ່ຊື່ບ້ານກ່ອນ";
+    else if (!Number.isFinite(lat) || !Number.isFinite(lng)) err = "ກະລຸນາປັກພິກັດໃນແຜນທີ່ກ່ອນ";
+    else if (!(area > 0)) err = "ໃສ່ເນື້ອທີ່ໃຫ້ຖືກຕ້ອງ";
+    else if (sale && !(sKip > 0)) err = "ໃສ່ລາຄາຂາຍເປັນກີບ";
+    else if (rent && !(rKip > 0)) err = "ໃສ່ລາຄາເຊົ່າເປັນກີບ";
+    if (err) return { error: err };
+    const body = {
+      type: "landsave", ownerName: owner.name, pin: owner.pin,
+      landType: landType, title: title, village: village, province: province, district: district,
+      lat: lat, lng: lng, areaSqm: area, description: $("fDesc").value.trim(), listing: listing,
+      salePrices: sale ? readPrices("s") : ZERO_PRICES,
+      rentPrices: rent ? readPrices("r") : ZERO_PRICES
+    };
+    if (editing) body.landId = editing.landId;
+    return { body: body };
+  }
+  $("btnSave").addEventListener("click", async () => {
+    if (!owner) return;
+    const built = buildSaveBody();
+    if (built.error) { $("saveMsg").textContent = built.error; return; }
+    $("saveMsg").textContent = "ກຳລັງບັນທຶກ...";
+    $("btnSave").disabled = true;
+    try {
+      const res = await post(built.body);
+      if (!res || !res.ok) { $("saveMsg").textContent = reasonMsg(res && res.reason); return; }
+      editing = { landId: res.landId, photos: editing ? editing.photos : [], docCount: editing ? editing.docCount : 0 };
+      $("saveMsg").textContent = "ບັນທຶກແລ້ວ: " + statusInfo(res.status).text;
+      $("mediaBox").classList.remove("hidden");
+      renderPhotos();
+      renderDocs();
+      await refresh();
+    } catch (e) { $("saveMsg").textContent = "ເຊື່ອມຕໍ່ບໍ່ໄດ້"; }
+    finally { $("btnSave").disabled = false; }
+  });
+
+  // ===== ຮູບທີ່ດິນ =====
+  function renderPhotos() {
+    const list = (editing && editing.photos) || [];
+    const n = list.length;
+    $("photoCount").textContent = "ຮູບ " + n + "/" + MIN_PHOTOS + " ຂັ້ນຕ່ຳ" + (n < MIN_PHOTOS ? " (ຂາດອີກ " + (MIN_PHOTOS - n) + ")" : " ✅");
+    $("photos").innerHTML = list.map((u) =>
+      '<div class="ph"><img src="' + esc(u) + '" alt=""><button class="x" data-url="' + esc(u) + '">×</button></div>').join("");
+  }
+  $("btnPhoto").addEventListener("click", () => {
+    if (!editing) { $("photoMsg").textContent = "ບັນທຶກທີ່ດິນກ່ອນ"; return; }
+    if (editing.photos.length >= MAX_PHOTOS) { $("photoMsg").textContent = reasonMsg("limit"); return; }
+    $("photoFile").click();
+  });
+  $("photoFile").addEventListener("change", async function () {
+    const files = Array.from(this.files || []);
+    this.value = "";
+    if (!editing || !files.length) return;
+    let done = 0;
+    for (let i = 0; i < files.length; i++) {
+      if (editing.photos.length >= MAX_PHOTOS) { $("photoMsg").textContent = reasonMsg("limit"); break; }
+      $("photoMsg").textContent = "ກຳລັງອັບໂຫລດ " + (i + 1) + "/" + files.length + "...";
+      try {
+        const b64 = await compressImage(files[i]);
+        const res = await post({ type: "landphoto", ownerName: owner.name, pin: owner.pin, landId: editing.landId, imageBase64: b64 });
+        if (res && res.ok) { editing.photos = res.photos || editing.photos; renderPhotos(); done++; }
+        else { $("photoMsg").textContent = reasonMsg(res && res.reason); break; }
+      } catch (e) { $("photoMsg").textContent = "ອັບໂຫລດບໍ່ສຳເລັດ (ເຊື່ອມຕໍ່ ຫຼື ຮູບບໍ່ຖືກຕ້ອງ)"; break; }
+    }
+    if (done) $("photoMsg").textContent = "ອັບໂຫລດສຳເລັດ " + done + " ຮູບ";
+    refresh();
+  });
+  $("photos").addEventListener("click", async (ev) => {
+    const b = ev.target.closest("button.x");
+    if (!b || !editing) return;
+    if (!confirm("ລຶບຮູບນີ້?")) return;
+    try {
+      const res = await post({ type: "landphotodel", ownerName: owner.name, pin: owner.pin, landId: editing.landId, url: b.dataset.url });
+      if (res && res.ok) { editing.photos = res.photos || []; renderPhotos(); $("photoMsg").textContent = "ລຶບຮູບແລ້ວ"; refresh(); }
+      else $("photoMsg").textContent = reasonMsg(res && res.reason);
+    } catch (e) { $("photoMsg").textContent = "ເຊື່ອມຕໍ່ບໍ່ໄດ້"; }
+  });
+
+  // ===== ເອກະສານໃບຕາດິນ (ສ່ວນຕົວ) =====
+  function renderDocs() {
+    $("docCount").textContent = (editing && editing.docCount) || 0;
+  }
+  $("btnDoc").addEventListener("click", () => {
+    if (!editing) { $("docMsg").textContent = "ບັນທຶກທີ່ດິນກ່ອນ"; return; }
+    if (editing.docCount >= MAX_DOCS) { $("docMsg").textContent = reasonMsg("limit"); return; }
+    $("docFile").click();
+  });
+  $("docFile").addEventListener("change", async function () {
+    const f = this.files && this.files[0];
+    this.value = "";
+    if (!f || !editing) return;
+    if (DOC_MIMES.indexOf(f.type) < 0) { $("docMsg").textContent = reasonMsg("mime"); return; }
+    if (f.size > MAX_DOC_BYTES) { $("docMsg").textContent = reasonMsg("size"); return; }
+    $("docMsg").textContent = "ກຳລັງອັບໂຫລດ...";
+    $("btnDoc").disabled = true;
+    try {
+      const b64 = await readAsBase64(f);
+      const res = await post({ type: "landdoc", ownerName: owner.name, pin: owner.pin, landId: editing.landId, fileBase64: b64, mime: f.type });
+      if (res && res.ok) {
+        editing.docCount = res.docCount != null ? res.docCount : editing.docCount + 1;
+        renderDocs();
+        $("docMsg").textContent = "ອັບໂຫລດເອກະສານສຳເລັດ";
+        refresh();
+      } else $("docMsg").textContent = reasonMsg(res && res.reason);
+    } catch (e) { $("docMsg").textContent = "ເຊື່ອມຕໍ່ບໍ່ໄດ້"; }
+    finally { $("btnDoc").disabled = false; }
+  });
+
+  // ===== ຄຳຂໍຊື້ / ເຊົ່າ =====
+  function renderDeals() {
+    const pend = deals.filter((d) => d.status === "pending").length;
+    $("dealBadge").innerHTML = pend ? '<span class="badge">' + pend + '</span>' : "";
+    $("dealList").innerHTML = deals.length ? deals.map(dealCard).join("") : '<div class="muted">ຍັງບໍ່ມີຄຳຂໍ</div>';
+  }
+  function dealCard(d) {
+    const land = findLand(d.landId);
+    const isSale = d.dealType === "sale";
+    const cur = d.currency || "kip";
+    const phone = d.customerPhone || "";
+    let actions = "";
+    if (d.status === "pending") {
+      actions = '<div class="row" style="margin-top:8px"><button class="blue" style="flex:1" data-deal="' + esc(d.dealId) + '" data-act="confirm">✅ ຢືນຢັນ</button>' +
+        '<button class="small" style="flex:1;background:#dc2626;color:#fff" data-deal="' + esc(d.dealId) + '" data-act="reject">❌ ປະຕິເສດ</button></div>';
+    } else if (d.status === "confirmed" && d.dealType === "rent") {
+      actions = '<button class="small" style="margin-top:8px;background:#dc2626;color:#fff" data-deal="' + esc(d.dealId) + '" data-act="cancelrent">❌ ຍົກເລີກການເຊົ່າ</button>';
+    }
+    return '<div class="bk">' +
+      '<div class="row"><b>' + esc(land ? land.title : "ທີ່ດິນ") + '</b><span class="tag">' + esc(DEAL_STATUS[d.status] || d.status) + '</span></div>' +
+      '<div class="muted">' + (isSale ? "ຊື້ຂາດ" : "ເຊົ່າ · " + num(d.years) + " ປີ") + ' · ' + num(d.areaSqm) + ' ແມັດກາເລ · ' + esc(d.currency) + '</div>' +
+      '<div>ລູກຄ້າ: <b>' + esc(d.customerName) + '</b></div>' +
+      (phone ? '<div class="row"><a class="btnlink" style="flex:1" href="' + telHref(phone) + '">ໂທຫາ ' + esc(phone) + '</a>' +
+        '<a class="btnlink" style="flex:1;background:#65d07a;color:#fff" target="_blank" rel="noopener" href="' + waHref(phone) + '">WhatsApp</a></div>' : '') +
+      '<div>ລວມ: <b>' + moneyCur(d.total, cur) + '</b></div>' +
+      (isSale && d.ownerFee ? '<div>ຄ່າທຳນຽມ LLUX (ເປັນກີບ): ' + money(d.ownerFee) + '</div>' : '') +
+      (!isSale && d.startDate ? '<div class="muted">ໄລຍະເຊົ່າ: ' + esc(d.startDate) + ' ຫາ ' + esc(d.endDate) + '</div>' : '') +
+      actions +
+      '</div>';
+  }
+  $("dealList").addEventListener("click", async (ev) => {
+    const b = ev.target.closest("button[data-deal]");
+    if (!b || !owner) return;
+    const act = b.dataset.act, id = b.dataset.deal;
+    const ask = act === "confirm" ? "ຢືນຢັນຄຳຂໍນີ້?" : (act === "cancelrent" ? "ຍົກເລີກການເຊົ່ານີ້?" : "ປະຕິເສດຄຳຂໍນີ້?");
+    if (!confirm(ask)) return;
+    b.disabled = true;
+    $("dealMsg").textContent = "ກຳລັງດຳເນີນການ...";
+    const body = { type: act === "confirm" ? "landdealconfirm" : "landdealreject", ownerName: owner.name, pin: owner.pin, dealId: id };
+    try {
+      const res = await post(body);
+      if (res && res.ok) { $("dealMsg").textContent = act === "confirm" ? "ຢືນຢັນແລ້ວ" : "ດຳເນີນການແລ້ວ"; await refresh(); }
+      else { $("dealMsg").textContent = reasonMsg(res && res.reason); b.disabled = false; }
+    } catch (e) { $("dealMsg").textContent = "ເຊື່ອມຕໍ່ບໍ່ໄດ້"; b.disabled = false; }
+  });
+
+  // ===== ໜີ້ LLUX =====
+  function renderDebt() {
+    if (!info) return;
+    $("debtDue").textContent = money(info.totalDue);
+    $("qrBox").innerHTML = info.qrUrl ? '<div class="muted">ໂອນເງິນໄປບັນຊີ LLUX (ສະແກນ QR)</div><img class="qr" src="' + esc(info.qrUrl) + '" alt="QR LLUX">' : "";
+    const list = info.debts || [];
+    $("debtList").innerHTML = list.length ? list.map((d) => {
+      const isDue = d.status === "due";
+      return '<div class="row"><span>' + esc(d.rate) + ' · ' + esc(d.orderId) + '</span><span><b>' + money(d.amountDue) + '</b> <span class="tag ' + (isDue ? "warn" : "") + '">' + (isDue ? "ຄ້າງ" : "ຊຳລະແລ້ວ") + '</span></span></div>';
+    }).join("") : "ບໍ່ມີລາຍການ";
+  }
+
+  // ===== ໂປຣໄຟລ໌ =====
+  function renderProfile() {
+    const p = (info && info.profile) || {};
+    $("ownPhone").textContent = p.phone || "-";
+    $("pBox").innerHTML =
+      '<div>ຊື່ເຈົ້າຂອງ: <b>' + esc(owner ? owner.name : "") + '</b></div>' +
+      '<div>ເບີໂທ: ' + esc(p.phone || "-") + '</div>' +
+      (p.email ? '<div>ອີເມວ: ' + esc(p.email) + '</div>' : '') +
+      (p.location ? '<div>ທີ່ຢູ່: ' + esc(p.location) + '</div>' : '') +
+      '<div class="muted" style="margin-top:8px">ທີ່ດິນທັງໝົດ: ' + lands.length + ' ລາຍການ</div>';
+  }
+
+  $("btnLogin").addEventListener("click", login);
+  $("oPin").addEventListener("keydown", (ev) => { if (ev.key === "Enter") login(); });
+  $("btnLogout").addEventListener("click", logout);
+
+  (async function init() {
+    const saved = load(KEY);
+    if (!saved || !saved.name || !saved.pin) return;
+    owner = saved;
+    try {
+      const res = await getJson(qs("landownerinfo"));
+      if (res && res.ok) { enterApp(res); return; }
+      owner = null;
+      if (res && res.reason === "auth") { clearSaved(); $("loginMsg").textContent = "ຊື່ ຫຼື PIN ບໍ່ຖືກຕ້ອງ ກະລຸນາເຂົ້າໃໝ່"; }
+      else $("loginMsg").textContent = "ບໍ່ສຳເລັດ, ລອງເຂົ້າສູ່ລະບົບໃໝ່";
+    } catch (e) {
+      owner = null;
+      $("loginMsg").textContent = "ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາເຂົ້າສູ່ລະບົບໃໝ່";
+    }
+  })();
+})();
+</script>
+</body>
+</html>

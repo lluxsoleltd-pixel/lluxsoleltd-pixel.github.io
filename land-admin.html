@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLUX ແອດມິນ ທີ່ດິນ</title>
+<style>
+  :root { --red:#d83d3d; --green:#3f7a55; --green2:#2f6446; --muted:#d7ebdc; --ink:#1d2330; }
+  * { box-sizing: border-box; }
+  html, body { max-width:100%; overflow-x:hidden; }
+  body { margin:0; background:var(--red); color:#fff; font-family: system-ui, -apple-system, "Noto Sans Lao", sans-serif; }
+  .wrap { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:21px; margin:6px 0 12px; overflow-wrap:anywhere; }
+  .card { background:var(--green); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .card h2 { font-size:17px; margin:0 0 10px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:6px 0; flex-wrap:wrap; }
+  .muted { color:var(--muted); font-size:14px; overflow-wrap:anywhere; }
+  label { display:block; font-size:14px; margin-top:10px; }
+  input { display:block; width:100%; padding:11px; font-size:16px; margin-top:4px; border:1px solid #9bc7a9; border-radius:10px; background:#fff; color:var(--ink); }
+  button { width:100%; padding:12px; border:0; border-radius:12px; background:#fff; color:var(--ink); font-size:16px; font-weight:700; cursor:pointer; margin-top:10px; font-family:inherit; }
+  button:disabled { opacity:.55; cursor:default; }
+  button.blue { background:#2563eb; color:#fff; }
+  button.ghost { background:transparent; color:#fff; border:1px solid #fff; }
+  button.small { width:auto; padding:8px 12px; font-size:14px; margin:0; }
+  button.act { width:auto; flex:1 1 0; min-width:110px; padding:10px 8px; font-size:15px; margin:0; }
+  button.ok { background:#65d07a; color:#fff; }
+  button.no { background:#dc2626; color:#fff; }
+  button.sus { background:#f59e0b; color:#fff; }
+  a.btnlink { display:block; text-align:center; padding:9px 10px; border-radius:12px; background:#fff; color:var(--ink); text-decoration:none; font-weight:700; font-size:14px; margin-top:6px; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .tabs button { width:auto; flex:1 1 auto; margin:0; padding:9px 8px; font-size:13px; background:var(--green2); color:#fff; border:1px solid #9bc7a9; }
+  .tabs button.on { background:#fff; color:var(--ink); }
+  .item { background:var(--green2); border-radius:12px; padding:12px; margin-bottom:10px; }
+  .item h3 { font-size:16px; margin:0 0 4px; overflow-wrap:anywhere; }
+  .line { font-size:14px; margin:4px 0; overflow-wrap:anywhere; }
+  .warn { background:#fef3c7; color:#7c2d12; border-radius:8px; padding:6px 8px; font-size:13px; margin:6px 0; }
+  .tag { display:inline-block; padding:2px 9px; border-radius:999px; background:#fff; color:var(--ink); font-size:12px; font-weight:700; }
+  .st-pending { background:#fbbf24; }
+  .st-active { background:#65d07a; color:#fff; }
+  .st-rejected, .st-suspended { background:#dc2626; color:#fff; }
+  .st-hidden, .st-sold { background:#9ca3af; color:#fff; }
+  .msg { min-height:20px; font-size:14px; margin-top:8px; overflow-wrap:anywhere; }
+  .notice { background:#fff; color:var(--ink); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:12px; overflow-wrap:anywhere; }
+  .notice.err { background:#fee2e2; color:#7f1d1d; }
+  .hidden { display:none !important; }
+  .links { display:flex; flex-direction:column; gap:4px; margin-top:6px; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>LLUX ແອດມິນ: ກວດລາຍການທີ່ດິນ</h1>
+
+  <!-- ເຂົ້າສູ່ລະບົບ -->
+  <div id="loginBox" class="card">
+    <h2>ເຂົ້າສູ່ລະບົບແອດມິນ</h2>
+    <label>ລະຫັດແອດມິນ (PIN)<input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password"></label>
+    <button id="btnLogin" class="blue">ເຂົ້າສູ່ລະບົບ</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <!-- ໜ້າຫຼັກ -->
+  <div id="mainBox" class="hidden">
+    <div class="card">
+      <div class="row">
+        <b>ລາຍການທີ່ດິນທັງໝົດ <span id="totalTxt">0</span> ລາຍການ</b>
+        <button class="small ghost" id="btnLogout">ອອກ</button>
+      </div>
+      <button id="btnReload" class="ghost">ໂຫລດໃໝ່</button>
+    </div>
+
+    <div id="notice" class="notice hidden"></div>
+
+    <div class="tabs" id="tabs">
+      <button data-f="all" class="on">ທັງໝົດ <span id="c_all"></span></button>
+      <button data-f="pending">ລໍຖ້າກວດ <span id="c_pending"></span></button>
+      <button data-f="active">ສະແດງຢູ່ <span id="c_active"></span></button>
+      <button data-f="bad">ຖືກປະຕິເສດ/ລະງັບ <span id="c_bad"></span></button>
+      <button data-f="other">ອື່ນໆ <span id="c_other"></span></button>
+    </div>
+
+    <div id="listBox"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const API = "https://script.google.com/macros/s/AKfycbySjDcvpFS8AD4NkOGlv06LQfTWQ9WBCxh72XM8d-TNI4yRsyaIkMz_lg78DN0ccqSaBQ/exec";
+  const $ = function (id) { return document.getElementById(id); };
+  const SKEY = "llux_admin";
+
+  let adminPin = "";
+  let allLands = [];
+  let filter = "all";
+
+  const REASON = {
+    auth: "PIN ບໍ່ຖືກຕ້ອງ",
+    status: "ສະຖານະບໍ່ຖືກຕ້ອງ",
+    notfound: "ບໍ່ພົບລາຍການທີ່ດິນນີ້",
+    photos: "ຮູບບໍ່ພຽງພໍ, ຕ້ອງມີຢ່າງໜ້ອຍ 5 ຮູບ",
+    docs: "ຍັງບໍ່ມີເອກະສານໃບຕາດິນ, ຕ້ອງມີຢ່າງໜ້ອຍ 1 ໄຟລ໌"
+  };
+  const STATUS = { pending: "ລໍຖ້າກວດ", active: "ສະແດງຢູ່", rejected: "ຖືກປະຕິເສດ", suspended: "ຖືກລະງັບ", hidden: "ປິດໂດຍເຈົ້າຂອງ", sold: "ຂາຍແລ້ວ" };
+  const LISTING = { sale: "ຂາຍ", rent: "ເຊົ່າ", both: "ທັງສອງ" };
+  const CUR = [["kip", "ກີບ"], ["baht", "ບາດ"], ["usd", "ໂດລາ"]];
+  const FILTERS = {
+    all: null,
+    pending: ["pending"],
+    active: ["active"],
+    bad: ["rejected", "suspended"],
+    other: ["hidden", "sold"]
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function safeUrl(u) { const s = String(u || "").trim(); return /^https?:\/\//i.test(s) ? s : ""; }
+  function num(n) { return Number(n || 0).toLocaleString("en-US"); }
+  function reasonText(r) {
+    if (r === "network") return "ເຊື່ອມຕໍ່ບໍ່ໄດ້, ກະລຸນາລອງໃໝ່";
+    return REASON[r] || ("ບໍ່ສຳເລັດ (" + (r || "error") + ")");
+  }
+
+  function getSess() { try { return sessionStorage.getItem(SKEY) || ""; } catch (e) { return ""; } }
+  function setSess(p) { try { sessionStorage.setItem(SKEY, p); } catch (e) {} }
+  function clearSess() { try { sessionStorage.removeItem(SKEY); } catch (e) {} }
+
+  async function getJson(url) {
+    const r = await fetch(url, { cache: "no-store" });
+    return r.json();
+  }
+  async function post(body) {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    return r.json();
+  }
+
+  // ===== ໂຫລດລາຍການ =====
+  async function fetchLands(pin) {
+    try {
+      const res = await getJson(API + "?type=landadminlist&adminPin=" + encodeURIComponent(pin));
+      if (!res || typeof res !== "object") return { ok: false, reason: "network" };
+      return res;
+    } catch (e) {
+      return { ok: false, reason: "network" };
+    }
+  }
+
+  function showNotice(text, isErr) {
+    const n = $("notice");
+    if (!text) { n.classList.add("hidden"); n.textContent = ""; return; }
+    n.textContent = text;
+    n.classList.toggle("err", !!isErr);
+    n.classList.remove("hidden");
+  }
+
+  function enterMain(lands) {
+    // ລາຍການໃໝ່ສຸດຢູ່ທ້າຍຂອງ sheet, ດັ່ງນັ້ນກັບລຳດັບ
+    allLands = (lands || []).slice().reverse();
+    $("loginBox").classList.add("hidden");
+    $("mainBox").classList.remove("hidden");
+    renderAll();
+  }
+
+  function backToLogin(msg) {
+    adminPin = "";
+    clearSess();
+    allLands = [];
+    $("mainBox").classList.add("hidden");
+    $("loginBox").classList.remove("hidden");
+    $("pinInput").value = "";
+    $("loginMsg").textContent = msg || "";
+    $("pinInput").focus();
+  }
+
+  async function login(pin) {
+    const p = String(pin || "").trim();
+    if (!p) { $("loginMsg").textContent = "ກະລຸນາປ້ອນ PIN"; return false; }
+    $("loginMsg").textContent = "ກຳລັງກວດ...";
+    $("btnLogin").disabled = true;
+    const res = await fetchLands(p);
+    $("btnLogin").disabled = false;
+    if (!res.ok) {
+      $("loginMsg").textContent = reasonText(res.reason === "auth" ? "auth" : (res.reason || "network"));
+      return false;
+    }
+    adminPin = p;
+    setSess(p);
+    $("loginMsg").textContent = "";
+    enterMain(res.lands || []);
+    return true;
+  }
+
+  async function reload() {
+    if (!adminPin) return;
+    $("btnReload").disabled = true;
+    const res = await fetchLands(adminPin);
+    $("btnReload").disabled = false;
+    if (!res.ok) {
+      if (res.reason === "auth") { backToLogin("PIN ບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸ, ກະລຸນາເຂົ້າໃໝ່"); return false; }
+      showNotice("ໂຫລດລາຍການບໍ່ສຳເລັດ: " + reasonText(res.reason || "network"), true);
+      return false;
+    }
+    allLands = (res.lands || []).slice().reverse();
+    showNotice("");
+    renderAll();
+    return true;
+  }
+
+  // ===== ສະແດງຜົນ =====
+  function renderAll() {
+    renderTabs();
+    renderList();
+  }
+
+  function renderTabs() {
+    const counts = { all: allLands.length };
+    Object.keys(FILTERS).forEach(function (k) {
+      if (k === "all") return;
+      counts[k] = allLands.filter(function (l) { return FILTERS[k].indexOf(l.status) >= 0; }).length;
+    });
+    $("totalTxt").textContent = String(allLands.length);
+    $("c_all").textContent = counts.all;
+    $("c_pending").textContent = counts.pending;
+    $("c_active").textContent = counts.active;
+    $("c_bad").textContent = counts.bad;
+    $("c_other").textContent = counts.other;
+    document.querySelectorAll("#tabs button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.f === filter);
+    });
+  }
+
+  function priceText(p) {
+    if (!p) return "";
+    return CUR
+      .filter(function (c) { return Number(p[c[0]]) > 0; })
+      .map(function (c) { return num(p[c[0]]) + " " + c[1]; })
+      .join(" · ");
+  }
+
+  function cardHtml(l) {
+    const status = String(l.status || "");
+    const photoCount = Number(l.photoCount || 0);
+    const docs = (Array.isArray(l.docLinks) ? l.docLinks : []).map(safeUrl).filter(Boolean);
+    const saleTxt = priceText(l.salePrices);
+    const rentTxt = priceText(l.rentPrices);
+    const mapHref = safeUrl(l.mapUrl);
+    const id = esc(l.landId);
+
+    let warns = "";
+    if (photoCount < 5) warns += '<div class="warn">ຮູບ ' + photoCount + '/5, ຍັງບໍ່ພໍ (ຕ້ອງມີຢ່າງໜ້ອຍ 5 ຮູບ)</div>';
+    if (!docs.length) warns += '<div class="warn">ຍັງບໍ່ມີເອກະສານໃບຕາດິນ</div>';
+
+    const docLinks = docs.length
+      ? docs.map(function (u, i) {
+          return '<a class="btnlink" href="' + esc(u) + '" target="_blank" rel="noopener">ເອກະສານໃບຕາດິນ ' + (i + 1) + '</a>';
+        }).join("")
+      : "";
+
+    const mapLink = mapHref
+      ? '<a class="btnlink" href="' + esc(mapHref) + '" target="_blank" rel="noopener">ເປີດແຜນທີ່ກວດທີ່ຕັ້ງ</a>'
+      : "";
+
+    const btns = [];
+    if (status !== "active" && status !== "sold") {
+      btns.push('<button class="act ok" data-act="active" data-id="' + id + '">✅ ອະນຸມັດ</button>');
+    }
+    if (status !== "rejected" && status !== "sold") {
+      btns.push('<button class="act no" data-act="rejected" data-id="' + id + '">❌ ປະຕິເສດ</button>');
+    }
+    if (status !== "suspended" && status !== "sold") {
+      btns.push('<button class="act sus" data-act="suspended" data-id="' + id + '">⛔ ລະງັບ</button>');
+    }
+
+    return '<div class="item">' +
+      '<div class="row"><span class="tag st-' + esc(status) + '">' + esc(STATUS[status] || status) + '</span>' +
+        '<span class="muted">ລະຫັດ ' + id + '</span></div>' +
+      '<h3>' + esc(l.title || "(ບໍ່ມີຊື່)") + '</h3>' +
+      '<div class="line">ເຈົ້າຂອງ: <b>' + esc(l.ownerName || "-") + '</b></div>' +
+      '<div class="line">ປະເພດທີ່ດິນ: ' + esc(l.landType || "-") + '</div>' +
+      '<div class="line">ແຂວງ/ເມືອງ/ບ້ານ: ' + esc([l.province, l.district, l.village].filter(Boolean).join(" / ") || "-") + '</div>' +
+      '<div class="line">ເນື້ອທີ່: ' + num(l.areaSqm) + ' ແມັດກາເລ</div>' +
+      '<div class="line">ປະເພດລາຍການ: ' + esc(LISTING[l.listing] || l.listing || "-") + '</div>' +
+      (saleTxt ? '<div class="line">ລາຄາຂາຍ (ຕໍ່ ແມັດກາເລ): ' + esc(saleTxt) + '</div>' : '') +
+      (rentTxt ? '<div class="line">ລາຄາເຊົ່າ (ຕໍ່ ແມັດກາເລ/ປີ): ' + esc(rentTxt) + '</div>' : '') +
+      '<div class="line">ຮູບ: ' + photoCount + ' ຮູບ</div>' +
+      warns +
+      '<div class="links">' + docLinks + mapLink + '</div>' +
+      (btns.length ? '<div class="btns">' + btns.join("") + '</div>' : '') +
+      '</div>';
+  }
+
+  function renderList() {
+    const box = $("listBox");
+    if (!allLands.length) {
+      box.innerHTML = '<div class="card"><div class="muted">ຍັງບໍ່ມີລາຍການທີ່ດິນ</div></div>';
+      return;
+    }
+    const keys = FILTERS[filter];
+    const list = keys ? allLands.filter(function (l) { return keys.indexOf(l.status) >= 0; }) : allLands;
+    box.innerHTML = list.length
+      ? list.map(cardHtml).join("")
+      : '<div class="card"><div class="muted">ບໍ່ມີລາຍການໃນໝວດນີ້</div></div>';
+  }
+
+  // ===== ການປ່ຽນສະຖານະ =====
+  async function setStatus(landId, status) {
+    const l = allLands.find(function (x) { return String(x.landId) === String(landId); });
+    const title = l ? (l.title || l.landId) : landId;
+    if (status === "rejected" && !confirm('ປະຕິເສດລາຍການ "' + title + '"?')) return;
+    if (status === "suspended" && !confirm('ລະງັບລາຍການ "' + title + '"? ເຈົ້າຂອງຈະເປີດເອງບໍ່ໄດ້')) return;
+
+    const btns = document.querySelectorAll('#listBox button[data-id="' + CSS.escape(String(landId)) + '"]');
+    btns.forEach(function (b) { b.disabled = true; });
+    showNotice("ກຳລັງບັນທຶກ...");
+    let res;
+    try {
+      res = await post({ type: "landadminset", adminPin: adminPin, landId: landId, status: status });
+    } catch (e) {
+      res = { ok: false, reason: "network" };
+    }
+    if (res && res.ok) {
+      const label = { active: "ອະນຸມັດແລ້ວ", rejected: "ປະຕິເສດແລ້ວ", suspended: "ລະງັບແລ້ວ" }[status] || "ບັນທຶກແລ້ວ";
+      await reload();
+      showNotice(label + ": " + title);
+      return;
+    }
+    if (res && res.reason === "auth") {
+      backToLogin("PIN ບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸ, ກະລຸນາເຂົ້າໃໝ່");
+      return;
+    }
+    btns.forEach(function (b) { b.disabled = false; });
+    showNotice("ບໍ່ສຳເລັດ: " + reasonText((res && res.reason) || "network"), true);
+  }
+
+  // ===== ເຫດການ =====
+  $("btnLogin").addEventListener("click", function () { login($("pinInput").value); });
+  $("pinInput").addEventListener("keydown", function (ev) { if (ev.key === "Enter") login($("pinInput").value); });
+  $("btnLogout").addEventListener("click", function () { backToLogin("ອອກຈາກລະບົບແລ້ວ"); });
+  $("btnReload").addEventListener("click", function () { showNotice(""); reload(); });
+  $("tabs").addEventListener("click", function (ev) {
+    const b = ev.target.closest("button[data-f]");
+    if (!b) return;
+    filter = b.dataset.f;
+    renderAll();
+  });
+  $("listBox").addEventListener("click", function (ev) {
+    const b = ev.target.closest("button[data-act]");
+    if (!b || !adminPin) return;
+    setStatus(b.dataset.id, b.dataset.act);
+  });
+
+  // ===== ເລີ່ມຕົ້ນ =====
+  (async function init() {
+    const saved = getSess();
+    if (!saved) { $("pinInput").focus(); return; }
+    $("loginMsg").textContent = "ກຳລັງກວດ...";
+    const res = await fetchLands(saved);
+    if (res.ok) {
+      adminPin = saved;
+      $("loginMsg").textContent = "";
+      enterMain(res.lands || []);
+    } else {
+      clearSess();
+      $("loginMsg").textContent = reasonText(res.reason === "auth" ? "auth" : (res.reason || "network"));
+      $("pinInput").focus();
+    }
+  })();
+})();
+</script>
+</body>
+</html>
