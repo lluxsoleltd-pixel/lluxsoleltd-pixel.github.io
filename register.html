@@ -38,6 +38,16 @@
 </style>
 </head>
 <body>
+<script>
+  // ໂໝດຝັງ: ເປີດໃນ iframe ຂອງໜ້າເຈົ້າຂອງ (ຊ່ອນຫົວໜ້າ ແລະ ການເລືອກປ່ອງ)
+  var EMBED = new URLSearchParams(location.search).get('embed') === '1';
+  if (EMBED) {
+    document.body.classList.add('embed');
+    var es = document.createElement('style');
+    es.textContent = '.embed h1{display:none}.embed .wrap{padding-top:4px}';
+    document.head.appendChild(es);
+  }
+</script>
 <div class="wrap">
   <h1>ລົງທະບຽນເຈົ້າຂອງ LLUX-e</h1>
 
@@ -183,6 +193,11 @@
       Object.keys(SERVICES).map(function (k) { return '<option value="' + k + '">' + esc(SERVICES[k]) + '</option>'; }).join("");
     const q = new URLSearchParams(location.search).get("service");
     if (q && SERVICES.hasOwnProperty(q)) sel.value = q;
+    if (EMBED) {
+      // ໃນໜ້າເຈົ້າຂອງ ປ່ອງຖືກລັອກຕາມໜ້າ
+      sel.disabled = true;
+      if (sel.closest('label')) sel.closest('label').style.display = 'none';
+    }
     updateBizLabel();
   }
   function updateBizLabel() {
@@ -468,6 +483,14 @@
   initMap();
   updateLocStatus();
 })();
+</script>
+<script>
+  // ສົ່ງຄວາມສູງໃຫ້ໜ້າແມ່ (ໂໝດຝັງ)
+  if (EMBED && 'ResizeObserver' in window) {
+    new ResizeObserver(function () {
+      window.parent.postMessage({ type: 'llux-reg-h', h: document.body.scrollHeight }, '*');
+    }).observe(document.body);
+  }
 </script>
 </body>
 </html>
