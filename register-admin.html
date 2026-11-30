@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLUX ແອດມິນ ລົງທະບຽນ</title>
+<style>
+  :root { --red:#d83d3d; --green:#3f7a55; --green2:#2f6446; --muted:#d7ebdc; --ink:#1d2330; }
+  * { box-sizing: border-box; }
+  html, body { max-width:100%; overflow-x:hidden; }
+  body { margin:0; background:var(--red); color:#fff; font-family: system-ui, -apple-system, "Noto Sans Lao", sans-serif; }
+  .wrap { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:21px; margin:6px 0 12px; overflow-wrap:anywhere; }
+  .card { background:var(--green); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .card h2 { font-size:17px; margin:0 0 10px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:6px 0; flex-wrap:wrap; }
+  .muted { color:var(--muted); font-size:14px; overflow-wrap:anywhere; }
+  label { display:block; font-size:14px; margin-top:10px; }
+  input, select { display:block; width:100%; padding:11px; font-size:16px; margin-top:4px; border:1px solid #9bc7a9; border-radius:10px; background:#fff; color:var(--ink); font-family:inherit; }
+  button { width:100%; padding:12px; border:0; border-radius:12px; background:#fff; color:var(--ink); font-size:16px; font-weight:700; cursor:pointer; margin-top:10px; font-family:inherit; }
+  button:disabled { opacity:.55; cursor:default; }
+  button.blue { background:#2563eb; color:#fff; }
+  button.ghost { background:transparent; color:#fff; border:1px solid #fff; }
+  button.small { width:auto; padding:8px 12px; font-size:14px; margin:0; }
+  button.act { width:auto; flex:1 1 0; min-width:120px; padding:10px 8px; font-size:15px; margin:0; }
+  button.ok { background:#65d07a; color:#fff; }
+  button.no { background:#dc2626; color:#fff; }
+  a.btnlink { display:block; text-align:center; padding:9px 10px; border-radius:12px; background:#fff; color:var(--ink); text-decoration:none; font-weight:700; font-size:14px; margin-top:6px; overflow-wrap:anywhere; }
+  .pills { display:flex; flex-wrap:wrap; gap:6px; }
+  .pills a.btnlink { margin-top:0; flex:0 1 auto; padding:8px 12px; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .tabs button { width:auto; flex:1 1 auto; margin:0; padding:9px 8px; font-size:13px; background:var(--green2); color:#fff; border:1px solid #9bc7a9; }
+  .tabs button.on { background:#fff; color:var(--ink); }
+  .svcLabel { margin-top:0; margin-bottom:12px; }
+  .item { background:var(--green2); border-radius:12px; padding:12px; margin-bottom:10px; }
+  .item h3 { font-size:16px; margin:0 0 4px; overflow-wrap:anywhere; }
+  .line { font-size:14px; margin:4px 0; overflow-wrap:anywhere; }
+  .line a { color:#fff; }
+  .warn { border-radius:8px; padding:6px 8px; font-size:13px; margin:6px 0; background:#fef3c7; color:#7c2d12; }
+  .warn.red { background:#fee2e2; color:#991b1b; font-weight:700; }
+  .docgrp { margin-top:8px; }
+  .tag { display:inline-block; padding:2px 9px; border-radius:999px; background:#fff; color:var(--ink); font-size:12px; font-weight:700; }
+  .st-pending { background:#fbbf24; }
+  .st-approved { background:#65d07a; color:#fff; }
+  .st-rejected { background:#dc2626; color:#fff; }
+  .msg { min-height:20px; font-size:14px; margin-top:8px; overflow-wrap:anywhere; }
+  .notice { background:#fff; color:var(--ink); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:12px; overflow-wrap:anywhere; }
+  .notice.err { background:#fee2e2; color:#7f1d1d; }
+  .notice.good { background:#dcfce7; color:#14532d; }
+  .hidden { display:none !important; }
+  .links { display:flex; flex-direction:column; gap:4px; margin-top:6px; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+  .dlg { background:var(--green); color:#fff; border-radius:14px; padding:16px; width:100%; max-width:420px; max-height:90vh; overflow-y:auto; }
+  .dlg h2 { font-size:18px; margin:0 0 8px; }
+  .pinBox { background:#fff; color:var(--ink); border-radius:12px; padding:14px 10px; margin:12px 0; text-align:center; font-size:32px; font-weight:700; letter-spacing:6px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; min-height:60px; }
+  .dlg .note { background:#fef3c7; color:#7c2d12; border-radius:8px; padding:8px 10px; font-size:13px; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>LLUX ແອດມິນ: ກວດການລົງທະບຽນ</h1>
+
+  <!-- ເຂົ້າສູ່ລະບົບ -->
+  <div id="loginBox" class="card">
+    <h2>ເຂົ້າສູ່ລະບົບແອດມິນ</h2>
+    <label>ລະຫັດແອດມິນ (PIN)<input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password"></label>
+    <button id="btnLogin" class="blue">ເຂົ້າສູ່ລະບົບ</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <!-- ໜ້າຫຼັກ -->
+  <div id="mainBox" class="hidden">
+    <div class="card">
+      <div class="row">
+        <b>ຄຳຂໍທັງໝົດ <span id="totalTxt">0</span> ລາຍການ</b>
+        <button class="small ghost" id="btnLogout">ອອກ</button>
+      </div>
+      <button id="btnReload" class="ghost">ໂຫລດໃໝ່</button>
+    </div>
+
+    <div id="notice" class="notice hidden"></div>
+
+    <div class="tabs" id="tabs">
+      <button data-f="pending" class="on">ລໍຖ້າກວດ <span id="c_pending"></span></button>
+      <button data-f="approved">ອະນຸມັດແລ້ວ <span id="c_approved"></span></button>
+      <button data-f="rejected">ປະຕິເສດ <span id="c_rejected"></span></button>
+      <button data-f="all">ທັງໝົດ <span id="c_all"></span></button>
+    </div>
+
+    <label class="svcLabel">ປ່ອງ
+      <select id="svcSel"><option value="">ທຸກປ່ອງ</option></select>
+    </label>
+
+    <div id="listBox"></div>
+  </div>
+</div>
+
+<!-- ກ່ອງ PIN ຫຼັງອະນຸມັດ (ບໍ່ເກັບ PIN ໄວ້) -->
+<div id="pinDlg" class="overlay hidden" role="dialog" aria-modal="true">
+  <div class="dlg">
+    <h2>ອະນຸມັດແລ້ວ</h2>
+    <div id="pinMsg" class="line"></div>
+    <div id="pinVal" class="pinBox"></div>
+    <div id="pinAcc" class="line"></div>
+    <button id="btnCopy" class="blue">ຄັດລອກ</button>
+    <div id="copyMsg" class="msg"></div>
+    <div class="note">ໝາຍເຫດ: PIN ນີ້ສະແດງພຽງຄັ້ງດຽວ. ໜ້ານີ້ບໍ່ໄດ້ເກັບ PIN ໄວ້, ກະລຸນາຄັດລອກ ຫຼື ແຈ້ງເຈົ້າຂອງກ່ອນປິດ.</div>
+    <button id="btnPinClose" class="ghost">ປິດ</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const API = "https://script.google.com/macros/s/AKfycbySjDcvpFS8AD4NkOGlv06LQfTWQ9WBCxh72XM8d-TNI4yRsyaIkMz_lg78DN0ccqSaBQ/exec";
+  const $ = function (id) { return document.getElementById(id); };
+  const SKEY = "llux_admin";
+
+  let adminPin = "";
+  let allRegs = [];
+  let filter = "pending";
+  let svc = "";
+  let busy = false;
+
+  const REASON = {
+    auth: "PIN ບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸ",
+    notfound: "ບໍ່ພົບຄຳຂໍລົງທະບຽນນີ້",
+    notpending: "ຄຳຂໍນີ້ຖືກກວດແລ້ວ, ກະລຸນາໂຫລດໃໝ່",
+    nameTaken: "ຊື່ນີ້ມີບັນຊີແລ້ວ ແຕ່ເບີບໍ່ກົງກັນ ກວດກ່ອນອະນຸມັດ",
+    reason: "ຕ້ອງໃສ່ເຫດຜົນການປະຕິເສດ",
+    network: "ເຊື່ອມຕໍ່ບໍ່ໄດ້, ກະລຸນາລອງໃໝ່"
+  };
+  const STATUS = { pending: "ລໍຖ້າກວດ", approved: "ອະນຸມັດແລ້ວ", rejected: "ປະຕິເສດແລ້ວ" };
+  const FILTERS = { pending: ["pending"], approved: ["approved"], rejected: ["rejected"], all: null };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function safeUrl(u) { const s = String(u || "").trim(); return /^https?:\/\//i.test(s) ? s : ""; }
+  function telNum(p) { return String(p || "").replace(/[^\d+]/g, ""); }
+  function reasonText(r) {
+    if (REASON[r]) return REASON[r];
+    return "ບໍ່ສຳເລັດ (" + (r || "error") + ")";
+  }
+  function fullName(r) { return [r.firstName, r.lastName].filter(Boolean).join(" ") || "(ບໍ່ມີຊື່)"; }
+  function linkArr(a) { return (Array.isArray(a) ? a : []).map(safeUrl).filter(Boolean); }
+  function fmtDate(v) {
+    if (!v) return "-";
+    try {
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? String(v) : d.toLocaleString("lo-LA");
+    } catch (e) { return String(v); }
+  }
+  function findReg(id) { return allRegs.find(function (r) { return String(r.regId) === String(id); }); }
+
+  function getSess() { try { return sessionStorage.getItem(SKEY) || ""; } catch (e) { return ""; } }
+  function setSess(p) { try { sessionStorage.setItem(SKEY, p); } catch (e) {} }
+  function clearSess() { try { sessionStorage.removeItem(SKEY); } catch (e) {} }
+
+  async function getJson(url) {
+    const r = await fetch(url, { cache: "no-store" });
+    return r.json();
+  }
+  async function post(body) {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    return r.json();
+  }
+  async function callApi(fn) {
+    try {
+      const res = await fn();
+      if (!res || typeof res !== "object") return { ok: false, reason: "network" };
+      return res;
+    } catch (e) {
+      return { ok: false, reason: "network" };
+    }
+  }
+  function fetchRegs(pin) {
+    return callApi(function () { return getJson(API + "?type=regadminlist&adminPin=" + encodeURIComponent(pin)); });
+  }
+
+  function showNotice(text, kind) {
+    const n = $("notice");
+    n.classList.remove("err", "good");
+    if (!text) { n.classList.add("hidden"); n.textContent = ""; return; }
+    n.textContent = text;
+    if (kind) n.classList.add(kind);
+    n.classList.remove("hidden");
+  }
+
+  function setBusy(on) {
+    busy = on;
+    $("btnReload").disabled = on;
+    document.querySelectorAll("#listBox button[data-act]").forEach(function (b) { b.disabled = on; });
+  }
+
+  function setRegs(regs) { allRegs = (Array.isArray(regs) ? regs : []).slice(); }
+
+  function enterMain(regs) {
+    setRegs(regs);
+    $("loginBox").classList.add("hidden");
+    $("mainBox").classList.remove("hidden");
+    renderAll();
+  }
+
+  function backToLogin(msg) {
+    adminPin = "";
+    clearSess();
+    allRegs = [];
+    closePinDialog();
+    showNotice("");
+    $("mainBox").classList.add("hidden");
+    $("loginBox").classList.remove("hidden");
+    $("pinInput").value = "";
+    $("loginMsg").textContent = msg || "";
+    $("pinInput").focus();
+  }
+
+  async function login(pin) {
+    const p = String(pin || "").trim();
+    if (!p) { $("loginMsg").textContent = "ກະລຸນາປ້ອນ PIN"; return false; }
+    $("loginMsg").textContent = "ກຳລັງກວດ...";
+    $("btnLogin").disabled = true;
+    const res = await fetchRegs(p);
+    $("btnLogin").disabled = false;
+    if (!res.ok) {
+      $("loginMsg").textContent = reasonText(res.reason === "auth" ? "auth" : (res.reason || "network"));
+      return false;
+    }
+    adminPin = p;
+    setSess(p);
+    $("loginMsg").textContent = "";
+    enterMain(res.regs);
+    return true;
+  }
+
+  async function reload() {
+    if (!adminPin) return false;
+    $("btnReload").disabled = true;
+    const res = await fetchRegs(adminPin);
+    $("btnReload").disabled = busy;
+    if (!res.ok) {
+      if (res.reason === "auth") { backToLogin(REASON.auth + ", ກະລຸນາເຂົ້າໃໝ່"); return false; }
+      showNotice("ໂຫລດລາຍການບໍ່ສຳເລັດ: " + reasonText(res.reason || "network"), "err");
+      return false;
+    }
+    setRegs(res.regs);
+    showNotice("");
+    renderAll();
+    return true;
+  }
+
+  // ===== ສະແດງຜົນ =====
+  function renderAll() {
+    renderTabs();
+    renderSvc();
+    renderList();
+  }
+
+  function countOf(key) {
+    const keys = FILTERS[key];
+    return keys ? allRegs.filter(function (r) { return keys.indexOf(r.status) >= 0; }).length : allRegs.length;
+  }
+
+  function renderTabs() {
+    $("totalTxt").textContent = String(allRegs.length);
+    $("c_pending").textContent = countOf("pending");
+    $("c_approved").textContent = countOf("approved");
+    $("c_rejected").textContent = countOf("rejected");
+    $("c_all").textContent = countOf("all");
+    document.querySelectorAll("#tabs button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.f === filter);
+    });
+  }
+
+  function renderSvc() {
+    const names = [];
+    allRegs.forEach(function (r) {
+      const n = String(r.serviceName || "").trim();
+      if (n && names.indexOf(n) < 0) names.push(n);
+    });
+    if (svc && names.indexOf(svc) < 0) svc = "";
+    $("svcSel").innerHTML = '<option value="">ທຸກປ່ອງ</option>' + names.map(function (n) {
+      return '<option value="' + esc(n) + '">' + esc(n) + '</option>';
+    }).join("");
+    $("svcSel").value = svc;
+  }
+
+  function docGroup(title, arr) {
+    const body = arr.length
+      ? '<div class="pills">' + arr.map(function (u, i) {
+          return '<a class="btnlink" href="' + esc(u) + '" target="_blank" rel="noopener">ເອກະສານ ' + (i + 1) + '</a>';
+        }).join("") + '</div>'
+      : '<div class="muted">ບໍ່ມີ</div>';
+    return '<div class="docgrp"><div class="line"><b>' + esc(title) + '</b></div>' + body + '</div>';
+  }
+
+  function cardHtml(r) {
+    const status = String(r.status || "");
+    const id = esc(r.regId);
+    const phones = (Array.isArray(r.phones) ? r.phones : []).map(function (p) { return String(p || "").trim(); }).filter(Boolean);
+    const phoneHtml = phones.length
+      ? '<div class="pills">' + phones.map(function (p) {
+          return '<a class="btnlink" href="tel:' + esc(telNum(p)) + '">' + esc(p) + '</a>';
+        }).join("") + '</div>'
+      : '<div class="muted">-</div>';
+    const email = String(r.email || "").trim();
+    const emailHtml = email.indexOf("@") > 0
+      ? '<a href="mailto:' + esc(email) + '">' + esc(email) + '</a>'
+      : '<span class="muted">-</span>';
+    const mapHref = safeUrl(r.mapUrl);
+    const mapHtml = mapHref
+      ? '<a class="btnlink" href="' + esc(mapHref) + '" target="_blank" rel="noopener">ເປີດແຜນທີ່</a>'
+      : '<div class="muted">ບໍ່ມີລິ້ງແຜນທີ່</div>';
+
+    const idL = linkArr(r.idLinks);
+    const bizL = linkArr(r.bizLinks);
+    const otherL = linkArr(r.otherLinks);
+
+    const warn = idL.length ? "" : '<div class="warn red">ບໍ່ມີບັດປະຈຳຕົວ ຫຼື ພາສປອດ ແນບມາ</div>';
+    const bizLine = r.businessName ? '<div class="line">ຊື່ກິດຈະການ: <b>' + esc(r.businessName) + '</b></div>' : "";
+    const reasonLine = (status === "rejected" && r.reason) ? '<div class="line">ເຫດຜົນ: ' + esc(r.reason) + '</div>' : "";
+    const btns = status === "pending"
+      ? '<div class="btns">' +
+          '<button class="act ok" data-act="approve" data-id="' + id + '">✅ ອະນຸມັດ</button>' +
+          '<button class="act no" data-act="reject" data-id="' + id + '">❌ ປະຕິເສດ</button>' +
+        '</div>'
+      : "";
+
+    return '<div class="item">' +
+      '<div class="row"><span class="tag st-' + esc(status) + '">' + esc(STATUS[status] || status || "-") + '</span>' +
+        '<span class="muted">' + esc(r.serviceName || r.service || "-") + '</span></div>' +
+      '<h3>' + esc(fullName(r)) + '</h3>' +
+      bizLine +
+      '<div class="line">ທີ່ຢູ່: ' + esc(r.address || "-") + '</div>' +
+      '<div class="line">ແຜນທີ່:</div>' + mapHtml +
+      '<div class="line">ເບີໂທ:</div>' + phoneHtml +
+      '<div class="line">ອີເມວ: ' + emailHtml + '</div>' +
+      '<div class="line">ລົງທະບຽນເມື່ອ: ' + esc(fmtDate(r.createdAt)) + '</div>' +
+      reasonLine +
+      warn +
+      '<div class="links">' +
+        docGroup("ບັດປະຈຳຕົວ/ພາສປອດ", idL) +
+        docGroup("ໃບທະບຽນວິສາຫະກິດ", bizL) +
+        docGroup("ເອກະສານອື່ນ", otherL) +
+      '</div>' +
+      btns +
+      '</div>';
+  }
+
+  function renderList() {
+    const box = $("listBox");
+    if (!allRegs.length) {
+      box.innerHTML = '<div class="card"><div class="muted">ຍັງບໍ່ມີຄຳຂໍລົງທະບຽນ</div></div>';
+      return;
+    }
+    const keys = FILTERS[filter];
+    const list = allRegs.filter(function (r) {
+      return (!keys || keys.indexOf(r.status) >= 0) && (!svc || String(r.serviceName || "") === svc);
+    });
+    box.innerHTML = list.length
+      ? list.map(cardHtml).join("")
+      : '<div class="card"><div class="muted">ບໍ່ມີລາຍການໃນໝວດນີ້</div></div>';
+  }
+
+  // ===== PIN dialog =====
+  function showPinDialog(res, r) {
+    const pin = res.pin ? String(res.pin) : "";
+    const phone = res.phone || (r && Array.isArray(r.phones) && r.phones[0]) || "-";
+    const acc = res.accountName || "-";
+    $("pinMsg").textContent = pin
+      ? "ລະບົບບໍ່ມີອີເມວ ກະລຸນາແຈ້ງ PIN ນີ້ໃຫ້ເຈົ້າຂອງທາງເບີໂທ " + phone + ":"
+      : "ລະບົບບໍ່ມີອີເມວ ແລະ ບໍ່ໄດ້ຮັບ PIN, ກະລຸນາກວດໃນ Sheet";
+    $("pinVal").textContent = pin;
+    $("pinAcc").textContent = "ຊື່ເຂົ້າລະບົບ: " + acc;
+    $("copyMsg").textContent = "";
+    $("btnCopy").classList.toggle("hidden", !pin);
+    $("pinDlg").classList.remove("hidden");
+    (pin ? $("btnCopy") : $("btnPinClose")).focus();
+  }
+
+  function closePinDialog() {
+    $("pinVal").textContent = "";
+    $("pinMsg").textContent = "";
+    $("pinAcc").textContent = "";
+    $("copyMsg").textContent = "";
+    $("pinDlg").classList.add("hidden");
+  }
+
+  // ===== ການກະທຳ =====
+  async function approve(regId) {
+    const r = findReg(regId);
+    const name = r ? fullName(r) : String(regId);
+    if (!confirm('ອະນຸມັດ "' + name + '"? ລະບົບຈະສ້າງບັນຊີ ແລະ ສົ່ງ PIN')) return;
+
+    setBusy(true);
+    showNotice("ກຳລັງອະນຸມັດ...");
+    const res = await callApi(function () {
+      return post({ type: "regapprove", adminPin: adminPin, regId: regId });
+    });
+    setBusy(false);
+
+    if (res.ok) {
+      await reload();
+      if (!adminPin) return;
+      if (res.sentTo === "email") {
+        showNotice("ອະນຸມັດແລ້ວ ລະບົບສົ່ງ PIN ໄປທີ່ອີເມວແລ້ວ. ຊື່ເຂົ້າລະບົບ: " + (res.accountName || "-"), "good");
+      } else {
+        showPinDialog(res, r);
+      }
+      return;
+    }
+
+    if (res.reason === "auth") { backToLogin(REASON.auth + ", ກະລຸນາເຂົ້າໃໝ່"); return; }
+    await reload();
+    if (!adminPin) return;
+    showNotice("ອະນຸມັດບໍ່ສຳເລັດ: " + reasonText(res.reason || "network"), "err");
+  }
+
+  async function reject(regId) {
+    const r = findReg(regId);
+    const name = r ? fullName(r) : String(regId);
+    const input = window.prompt('ໃສ່ເຫດຜົນທີ່ປະຕິເສດ "' + name + '" (ບັງຄັບ):', "");
+    if (input === null) return;
+    const reason = String(input).trim();
+    if (!reason) { showNotice(REASON.reason, "err"); return; }
+
+    setBusy(true);
+    showNotice("ກຳລັງປະຕິເສດ...");
+    const res = await callApi(function () {
+      return post({ type: "regreject", adminPin: adminPin, regId: regId, reason: reason });
+    });
+    setBusy(false);
+
+    if (res.ok) {
+      await reload();
+      if (!adminPin) return;
+      showNotice("ປະຕິເສດແລ້ວ: " + name, "good");
+      return;
+    }
+
+    if (res.reason === "auth") { backToLogin(REASON.auth + ", ກະລຸນາເຂົ້າໃໝ່"); return; }
+    await reload();
+    if (!adminPin) return;
+    showNotice("ປະຕິເສດບໍ່ສຳເລັດ: " + reasonText(res.reason || "network"), "err");
+  }
+
+  // ===== ເຫດການ =====
+  $("btnLogin").addEventListener("click", function () { login($("pinInput").value); });
+  $("pinInput").addEventListener("keydown", function (ev) { if (ev.key === "Enter") login($("pinInput").value); });
+  $("btnLogout").addEventListener("click", function () { backToLogin("ອອກຈາກລະບົບແລ້ວ"); });
+  $("btnReload").addEventListener("click", function () { showNotice(""); reload(); });
+  $("tabs").addEventListener("click", function (ev) {
+    const b = ev.target.closest("button[data-f]");
+    if (!b) return;
+    filter = b.dataset.f;
+    renderAll();
+  });
+  $("svcSel").addEventListener("change", function (ev) {
+    svc = ev.target.value;
+    renderList();
+  });
+  $("listBox").addEventListener("click", function (ev) {
+    const b = ev.target.closest("button[data-act]");
+    if (!b || !adminPin || busy) return;
+    if (b.dataset.act === "approve") approve(b.dataset.id);
+    else if (b.dataset.act === "reject") reject(b.dataset.id);
+  });
+  $("btnCopy").addEventListener("click", async function () {
+    const text = $("pinVal").textContent;
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      $("copyMsg").textContent = "ຄັດລອກແລ້ວ";
+    } catch (e) {
+      $("copyMsg").textContent = "ຄັດລອກບໍ່ໄດ້, ກະລຸນາຈົດ PIN ດ້ວຍມື";
+    }
+  });
+  $("btnPinClose").addEventListener("click", closePinDialog);
+
+  // ===== ເລີ່ມຕົ້ນ =====
+  (async function init() {
+    const saved = getSess();
+    if (!saved) { $("pinInput").focus(); return; }
+    $("loginMsg").textContent = "ກຳລັງກວດ...";
+    const res = await fetchRegs(saved);
+    if (res.ok) {
+      adminPin = saved;
+      $("loginMsg").textContent = "";
+      enterMain(res.regs);
+    } else {
+      if (res.reason === "auth") clearSess();
+      $("loginMsg").textContent = reasonText(res.reason === "auth" ? "auth" : (res.reason || "network"));
+      $("pinInput").focus();
+    }
+  })();
+})();
+</script>
+</body>
+</html>
