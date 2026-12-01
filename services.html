@@ -66,10 +66,26 @@
   .auth .msg { color: var(--muted); font-size: 13px; min-height: 18px; margin: 8px 0 0; }
   .who { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; }
   .who button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; font-size: 13px; }
+  .wrap { position: relative; }
+  .gear { position: absolute; top: 4px; right: 0; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 22px; cursor: pointer; padding: 0; margin: 0; line-height: 1; }
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
+  .sheet-card { background: #fff; width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 16px 16px 24px; max-height: 85vh; overflow-y: auto; }
+  .sheet-top { display: flex; justify-content: space-between; align-items: center; }
+  .sheet-top h2 { margin: 0; font-size: 18px; }
+  .sheet-x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 16px; cursor: pointer; }
+  .set-h { font-size: 13px; color: var(--muted); margin: 16px 0 4px; }
+  .set-info { font-size: 15px; line-height: 1.6; white-space: pre-line; }
+  .set-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--text); font-size: 15px; font-family: inherit; text-decoration: none; cursor: pointer; }
+  .set-item .ic { font-size: 22px; flex: none; }
+  .set-item .t { font-weight: 600; }
+  .set-item .d { font-size: 12px; color: var(--muted); }
+  .set-item.danger { color: var(--brand-red); border-color: var(--brand-red); justify-content: center; font-weight: 700; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <button type="button" class="gear" id="btnGear" aria-label="ຕັ້ງຄ່າ">⚙️</button>
   <header>
     <img src="logo.jpg" alt="LLUX" class="logo">
     <div class="brand-box">
@@ -95,11 +111,6 @@
     <button class="go" id="aGo" type="button">ສະໝັກ</button>
     <p class="msg" id="aMsg"></p>
   </section>
-
-  <div class="who hidden" id="who">
-    <span id="whoTxt"></span>
-    <button type="button" id="logout">ອອກຈາກລະບົບ</button>
-  </div>
 
   <main class="grid hidden" id="grid">
     <a class="tile" href="products.html">
@@ -146,51 +157,38 @@
     </a>
   </main>
 
-  <!-- ສ່ວນເຈົ້າຂອງ / ຜູ້ໃຫ້ບໍລິການ: ເຂົ້າໃຊ້ດ້ວຍ PIN ທີ່ໄດ້ຈາກ LLUX -->
-  <h2 class="sec">ສຳລັບເຈົ້າຂອງ ແລະ ຜູ້ໃຫ້ບໍລິການ<small>ເຂົ້າສູ່ລະບົບດ້ວຍ PIN ທີ່ LLUX ໃຫ້</small></h2>
-  <div class="grid">
-    <a class="tile partner" href="index.html">
-      <div>
-        <div class="icon">🏪</div>
-        <div class="name">ເຈົ້າຂອງຮ້ານຄ້າ</div>
-        <div class="desc">ເຂົ້າຈັດການຮ້ານ ແລະ ອໍເດີ</div>
-      </div>
-    </a>
-    <a class="tile partner" href="rider.html">
-      <div>
-        <div class="icon">🏍️</div>
-        <div class="name">ສະມາຊິກໄຣເດີ</div>
-        <div class="desc">ເຂົ້າຮັບງານ ແລະ ສົ່ງສິນຄ້າ</div>
-      </div>
-    </a>
-    <a class="tile partner" href="taxi.html">
-      <div>
-        <div class="icon">🚕</div>
-        <div class="name">ເຈົ້າຂອງແທັກຊີ່</div>
-        <div class="desc">ເຂົ້າເບິ່ງຍອດ ແລະ ຈ່າຍຍອດ</div>
-      </div>
-    </a>
-    <a class="tile partner" href="rental.html">
-      <div>
-        <div class="icon">🚗</div>
-        <div class="name">ເຈົ້າຂອງລົດໃຫ້ເຊົ່າ</div>
-        <div class="desc">ລົງລົດ, ຮູບ ແລະ ລາຄາ</div>
-      </div>
-    </a>
-    <a class="tile partner" href="room.html">
-      <div>
-        <div class="icon">🏠</div>
-        <div class="name">ເຈົ້າຂອງຫ້ອງເຊົ່າ ແລະ ອາພາດເມັ້ນ</div>
-        <div class="desc">ປ່ອງບໍລິການ, ຮູບ, ການຈອງ</div>
-      </div>
-    </a>
-    <a class="tile partner" href="land.html">
-      <div>
-        <div class="icon">🏞️</div>
-        <div class="name">ເຈົ້າຂອງທີ່ດິນ (ໃຫ້ເຊົ່າ/ຂາຍ)</div>
-        <div class="desc">ປ່ອງທີ່ດິນ, ຮູບ, ເອກະສານ, ຄຳຂໍ</div>
-      </div>
-    </a>
+</div>
+
+<!-- ການຕັ້ງຄ່າ -->
+<div class="sheet hidden" id="sheet">
+  <div class="sheet-card">
+    <div class="sheet-top">
+      <h2>ຕັ້ງຄ່າ</h2>
+      <button type="button" class="sheet-x" id="btnCloseSheet" aria-label="ປິດ">✕</button>
+    </div>
+
+    <div class="set-h">ຂໍ້ມູນລູກຄ້າ</div>
+    <div class="set-info" id="meInfo"></div>
+
+    <div class="set-h">ເຂົ້າເປັນສະມາຊິກ</div>
+    <button type="button" class="set-item" id="btnMember"><span class="ic">🤝</span><span><div class="t">ເຂົ້າເປັນສະມາຊິກ</div><div class="d">ເຈົ້າຂອງ ແລະ ຜູ້ໃຫ້ບໍລິການ (ລົງທະບຽນ ຫຼື ເຂົ້າສູ່ລະບົບ)</div></span></button>
+    <div id="memberList" class="hidden">
+      <a class="set-item" href="index.html"><span class="ic">🏪</span><span><div class="t">ເຈົ້າຂອງຮ້ານຄ້າ</div><div class="d">ເຂົ້າຈັດການຮ້ານ ແລະ ອໍເດີ</div></span></a>
+      <a class="set-item" href="rider.html"><span class="ic">🏍️</span><span><div class="t">ສະມາຊິກໄຣເດີ</div><div class="d">ເຂົ້າຮັບງານ ແລະ ສົ່ງສິນຄ້າ</div></span></a>
+      <a class="set-item" href="taxi.html"><span class="ic">🚕</span><span><div class="t">ເຈົ້າຂອງແທັກຊີ່</div><div class="d">ເຂົ້າເບິ່ງຍອດ ແລະ ຈ່າຍຍອດ</div></span></a>
+      <a class="set-item" href="rental.html"><span class="ic">🚗</span><span><div class="t">ເຈົ້າຂອງລົດໃຫ້ເຊົ່າ</div><div class="d">ລົງລົດ, ຮູບ ແລະ ລາຄາ</div></span></a>
+      <a class="set-item" href="room.html"><span class="ic">🏠</span><span><div class="t">ເຈົ້າຂອງຫ້ອງເຊົ່າ ແລະ ອາພາດເມັ້ນ</div><div class="d">ປ່ອງບໍລິການ, ຮູບ, ການຈອງ</div></span></a>
+      <a class="set-item" href="land.html"><span class="ic">🏞️</span><span><div class="t">ເຈົ້າຂອງທີ່ດິນ (ໃຫ້ເຊົ່າ/ຂາຍ)</div><div class="d">ປ່ອງທີ່ດິນ, ຮູບ, ເອກະສານ, ຄຳຂໍ</div></span></a>
+    </div>
+
+    <div class="set-h">ແອດມິນ</div>
+    <a class="set-item" href="admin.html"><span class="ic">🛡️</span><span><div class="t">ເຂົ້າສູ່ລະບົບແອດມິນ</div><div class="d">ສຳລັບ LLUX ເທົ່ານັ້ນ</div></span></a>
+
+    <div class="set-h">ຕິດຕໍ່ແອດມິນໂດຍກົງ</div>
+    <a class="set-item" href="tel:+8562023949789"><span class="ic">📞</span><span><div class="t">ໂທ</div><div class="d">+856 20 2394 9789</div></span></a>
+    <a class="set-item" href="https://wa.me/8562023949789" target="_blank" rel="noopener"><span class="ic">💬</span><span><div class="t">WhatsApp</div><div class="d">ແຊັດຫາແອດມິນ</div></span></a>
+
+    <button type="button" class="set-item danger hidden" id="logout">ອອກຈາກລະບົບ</button>
   </div>
 </div>
 
@@ -207,9 +205,15 @@
     const logged = !!(me.name && me.phone);
     $("auth").classList.toggle("hidden", logged);
     $("grid").classList.toggle("hidden", !logged);
-    $("who").classList.toggle("hidden", !logged);
-    if (logged) $("whoTxt").textContent = "ສະບາຍດີ " + me.name + " · " + me.phone;
+    $("logout").classList.toggle("hidden", !logged);
+    $("meInfo").textContent = logged ? "ຊື່: " + me.name + "\nເບີໂທ: " + me.phone : "ຍັງບໍ່ໄດ້ເຂົ້າສູ່ລະບົບ";
   }
+
+  // ການຕັ້ງຄ່າ (ປຸ່ມ ⚙️)
+  $("btnGear").onclick = function () { render(); $("sheet").classList.remove("hidden"); };
+  $("btnCloseSheet").onclick = function () { $("sheet").classList.add("hidden"); };
+  $("sheet").onclick = function (e) { if (e.target === $("sheet")) $("sheet").classList.add("hidden"); };
+  $("btnMember").onclick = function () { $("memberList").classList.toggle("hidden"); };
 
   function setMode(m) {
     mode = m;
