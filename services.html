@@ -67,7 +67,7 @@
   .who { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; }
   .who button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; font-size: 13px; }
   .wrap { position: relative; }
-  .gear { position: absolute; top: 4px; right: 0; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 22px; cursor: pointer; padding: 0; margin: 0; line-height: 1; }
+  .gear { position: absolute; top: 4px; left: 0; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; }
   .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
   .sheet-card { background: #fff; width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 16px 16px 24px; max-height: 85vh; overflow-y: auto; }
   .sheet-top { display: flex; justify-content: space-between; align-items: center; }
@@ -85,7 +85,7 @@
 </head>
 <body>
 <div class="wrap">
-  <button type="button" class="gear" id="btnGear" aria-label="ຕັ້ງຄ່າ">⚙️</button>
+  <button type="button" class="gear" id="btnGear" aria-label="ເມນູ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e02020" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
   <header>
     <img src="logo.jpg" alt="LLUX" class="logo">
     <div class="brand-box">
