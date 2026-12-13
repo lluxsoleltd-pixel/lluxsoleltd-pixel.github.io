@@ -26,6 +26,10 @@
   .slip { max-width:200px; max-height:260px; border-radius:10px; background:#fff; margin:6px 0; display:block; }
   .qr { max-width:240px; width:100%; background:#fff; border-radius:12px; padding:8px; display:block; margin:8px 0; }
   .hidden { display:none !important; }
+  .mtabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .mtabs button { flex:1; background:transparent; border:1px solid #fff; }
+  .mtabs button.on { background:#fff; color:#111; }
+  .panel { width:100%; height:80vh; border:0; border-radius:14px; background:#fff; }
   .msg { min-height:20px; margin:6px 0; font-size:15px; }
   .tag { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; background:var(--line); }
   .tag.warn { background:var(--warn); color:#111; }
@@ -35,6 +39,11 @@
 <body>
 <div class="wrap">
   <h1>LLUX ແອດມິນ</h1>
+  <div class="mtabs hidden" id="mtabs">
+    <button data-p="ledger" class="on">ຈ່າຍເງິນ ແລະ ແທັກຊີ່</button>
+    <button data-p="reg">ກວດລົງທະບຽນ</button>
+    <button data-p="land">ທີ່ດິນ</button>
+  </div>
 
   <div id="loginBox" class="card">
     <h2>ເຂົ້າສູ່ລະບົບແອດມິນ</h2>
@@ -67,6 +76,8 @@
 
     <button class="ghost" id="btnLogout">ອອກຈາກລະບົບ</button>
   </div>
+  <div id="panelReg" class="hidden"><iframe id="frameReg" class="panel" title="ກວດລົງທະບຽນ"></iframe></div>
+  <div id="panelLand" class="hidden"><iframe id="frameLand" class="panel" title="ທີ່ດິນ"></iframe></div>
 </div>
 
 <script>
@@ -131,7 +142,8 @@
 
   function showMain() {
     $("loginBox").classList.add("hidden");
-    $("mainBox").classList.remove("hidden");
+    $("mtabs").classList.remove("hidden");
+    showPanel("ledger");
     showTab(currentTab());
   }
   function currentTab() {
@@ -271,9 +283,22 @@
     else { $("qrMsg").textContent = "ບໍ່ສຳເລັດ, ລອງໃໝ່"; $("btnQrSave").disabled = false; }
   }
 
+  function showPanel(p) {
+    document.querySelectorAll("#mtabs button").forEach((b) => b.classList.toggle("on", b.dataset.p === p));
+    $("mainBox").classList.toggle("hidden", p !== "ledger");
+    $("panelReg").classList.toggle("hidden", p !== "reg");
+    $("panelLand").classList.toggle("hidden", p !== "land");
+    if (p === "reg" && !$("frameReg").getAttribute("src")) $("frameReg").src = "register-admin.html?embed=1";
+    if (p === "land" && !$("frameLand").getAttribute("src")) $("frameLand").src = "land-admin.html?embed=1";
+  }
+  document.querySelectorAll("#mtabs button").forEach((b) => b.addEventListener("click", () => showPanel(b.dataset.p)));
+
   function logout() {
     adminPin = ""; clearPin();
     $("mainBox").classList.add("hidden");
+    $("mtabs").classList.add("hidden");
+    $("panelReg").classList.add("hidden");
+    $("panelLand").classList.add("hidden");
     $("loginBox").classList.remove("hidden");
     $("adminPin").value = "";
   }

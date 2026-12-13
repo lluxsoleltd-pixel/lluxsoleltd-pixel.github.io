@@ -115,6 +115,7 @@
   "use strict";
   const API = "https://script.google.com/macros/s/AKfycbySjDcvpFS8AD4NkOGlv06LQfTWQ9WBCxh72XM8d-TNI4yRsyaIkMz_lg78DN0ccqSaBQ/exec";
   const $ = function (id) { return document.getElementById(id); };
+  const EMERG_LABELS = { rescue1624: 'ໜ່ວຍກູ້ໄພດ່ວນ 1624', fire119: 'ໜ່ວຍກູ້ໄພດັບເພີງ 119', repair_install: 'ຕິດຕັ້ງ/ສ້ອມແປງ/ລ້າງແອ', car_breakdown: 'ສ້ອມແປງລົດເຄື່ອນທີ່', roof_house: 'ຫຼັງຄາ/ເຮືອນນ້ອຍ', door: 'ປະຕູໂຄ່ງ', appliance: 'ເຄື່ອງໃຊ້ໄຟຟ້າ', elec_building: 'ຊ່າງໄຟຟ້າອາຄານ', elec_factory: 'ຊ່າງໄຟຟ້າໂຮງງານ', contractor: 'ຮັບເໝົາກໍ່ສ້າງ', daily_labor: 'ກຳມະກອນລາຍວັນ' };
   const SKEY = "llux_admin";
 
   let adminPin = "";
@@ -321,6 +322,7 @@
 
     const warn = idL.length ? "" : '<div class="warn red">ບໍ່ມີບັດປະຈຳຕົວ ຫຼື ພາສປອດ ແນບມາ</div>';
     const bizLine = r.businessName ? '<div class="line">ຊື່ກິດຈະການ: <b>' + esc(r.businessName) + '</b></div>' : "";
+    const typeLine = (r.emergTypes && r.emergTypes.length) ? '<div class="line">ບໍລິການ: <b>' + esc(r.emergTypes.map(function (k) { return EMERG_LABELS[k] || k; }).join(' · ')) + '</b></div>' : "";
     const reasonLine = (status === "rejected" && r.reason) ? '<div class="line">ເຫດຜົນ: ' + esc(r.reason) + '</div>' : "";
     const btns = status === "pending"
       ? '<div class="btns">' +
@@ -333,7 +335,7 @@
       '<div class="row"><span class="tag st-' + esc(status) + '">' + esc(STATUS[status] || status || "-") + '</span>' +
         '<span class="muted">' + esc(r.serviceName || r.service || "-") + '</span></div>' +
       '<h3>' + esc(fullName(r)) + '</h3>' +
-      bizLine +
+      bizLine + typeLine +
       '<div class="line">ທີ່ຢູ່: ' + esc(r.address || "-") + '</div>' +
       '<div class="line">ແຜນທີ່:</div>' + mapHtml +
       '<div class="line">ເບີໂທ:</div>' + phoneHtml +
