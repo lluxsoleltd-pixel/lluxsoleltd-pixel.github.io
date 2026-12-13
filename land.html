@@ -316,6 +316,7 @@
     } catch (e) { owner = null; $("loginMsg").textContent = "ເຊື່ອມຕໍ່ບໍ່ໄດ້"; }
   }
   function enterApp(res) {
+    if (window.LluxNotify) LluxNotify.login("land", owner && owner.name);
     applyInfo(res);
     $("loginBox").classList.add("hidden");
     $("mainBox").classList.remove("hidden");
@@ -737,5 +738,7 @@
 })();
 </script>
 <script src="partner-reg.js" data-service="land" defer></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script src="llux-notify.js" defer></script>
 </body>
 </html>

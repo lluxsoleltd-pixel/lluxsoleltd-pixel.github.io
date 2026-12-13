@@ -221,6 +221,7 @@
   }
 
   function enterApp(profile) {
+    if (window.LluxNotify) LluxNotify.login("taxi", profile && profile.name);
     showMyPhoto(profile && profile.photo);
     $("loginBox").classList.add("hidden");
     $("mainBox").classList.remove("hidden");
@@ -454,5 +455,7 @@
   })();
 </script>
 <script src="partner-reg.js" data-service="taxi" defer></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script src="llux-notify.js" defer></script>
 </body>
 </html>

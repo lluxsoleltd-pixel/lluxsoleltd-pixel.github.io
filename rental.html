@@ -296,6 +296,7 @@
     } catch (e) { $("loginMsg").textContent = "ເຊື່ອມຕໍ່ບໍ່ໄດ້"; }
   }
   function enterApp(res) {
+    if (window.LluxNotify) LluxNotify.login("car", owner && owner.name);
     $("loginBox").classList.add("hidden");
     $("mainBox").classList.remove("hidden");
     $("whoTxt").textContent = "ສະບາຍດີ " + owner.name;
@@ -661,5 +662,7 @@
 })();
 </script>
 <script src="partner-reg.js" data-service="car" defer></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script src="llux-notify.js" defer></script>
 </body>
 </html>
