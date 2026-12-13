@@ -28,6 +28,8 @@
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .prow { display:flex; gap:8px; align-items:center; margin-top:8px; }
   .prow input { margin-top:0; flex:1; min-width:0; }
+  .chk { display:flex; gap:10px; align-items:flex-start; margin-top:10px; font-size:15px; }
+  .chk input { width:auto; margin:3px 0 0; flex:none; }
   .tag { display:inline-block; padding:2px 8px; border-radius:999px; background:#fff; color:#1d2330; font-size:12px; font-weight:700; flex:none; }
   .msg { min-height:20px; font-size:14px; margin-top:8px; }
   .hidden { display:none !important; }
@@ -61,6 +63,13 @@
       <label>ປ່ອງທີ່ລົງທະບຽນ *
         <select id="fService"></select>
       </label>
+    </div>
+
+    <!-- ບໍລິການສຸກເສີນທີ່ໃຫ້ (ສະເພາະປ່ອງສຸກເສີນ) -->
+    <div class="card hidden" id="emergCard">
+      <h2>ບໍລິການທີ່ທ່ານໃຫ້ *</h2>
+      <div class="muted">ເລືອກທຸກບໍລິການທີ່ທ່ານໃຫ້ໄດ້</div>
+      <div id="emergList"></div>
     </div>
 
     <!-- ຂໍ້ມູນເຈົ້າຂອງ -->
@@ -155,8 +164,22 @@
     taxi: "ຄົນຂັບແທັກຊີ່",
     car: "ເຈົ້າຂອງລົດໃຫ້ເຊົ່າ",
     room: "ເຈົ້າຂອງຫ້ອງເຊົ່າ/ອາພາດເມັ້ນ",
-    land: "ເຈົ້າຂອງທີ່ດິນ"
+    land: "ເຈົ້າຂອງທີ່ດິນ",
+    emerg: "ຜູ້ໃຫ້ບໍລິການສຸກເສີນ"
   };
+  const EMERG_ITEMS = [
+    ["rescue1624", "ໜ່ວຍກູ້ໄພດ່ວນ 1624"],
+    ["fire119", "ໜ່ວຍກູ້ໄພດັບເພີງ 119"],
+    ["repair_install", "ຕິດຕັ້ງ, ສ້ອມແປງ, ລ້າງແອດ່ວນ"],
+    ["car_breakdown", "ສ້ອມແປງລົດເຄື່ອນທີ່ດ່ວນ"],
+    ["roof_house", "ສ້ອມແປງຫຼັງຄາບ້ານ ຫຼື ເຮືອນຂະໜາດນ້ອຍ"],
+    ["door", "ສ້ອມແປງປະຕູໂຄ່ງ"],
+    ["appliance", "ສ້ອມແປງເຄື່ອງໃຊ້ໄຟຟ້າເຖິງໜ້າບ້ານ"],
+    ["elec_building", "ຊ່າງໄຟຟ້າໃນອາຄານບ້ານຢູ່"],
+    ["elec_factory", "ຊ່າງໄຟຟ້າລະບົບໂຮງງານ"],
+    ["contractor", "ຊ່າງຮັບເໝົາກໍ່ສ້າງທົ່ວໄປ"],
+    ["daily_labor", "ກຳມະກອນແບບລາຍວັນ"]
+  ];
   const MAX_FILES = 6;
   const MAX_BYTES = 5 * 1024 * 1024;
   const MAX_PX = 1600;
@@ -224,10 +247,14 @@
     updateBizLabel();
   }
   function updateBizLabel() {
+    $("emergCard").classList.toggle("hidden", $("fService").value !== "emerg");
     const isShop = $("fService").value === "shop";
     $("bizLabel").firstChild.nodeValue = isShop ? "ຊື່ຮ້ານ *" : "ຊື່ກິດຈະການ (ຖ້າມີ)";
   }
   $("fService").addEventListener("change", updateBizLabel);
+  $("emergList").innerHTML = EMERG_ITEMS.map(function (it) {
+    return '<label class="chk"><input type="checkbox" value="' + it[0] + '"><span>' + esc(it[1]) + '</span></label>';
+  }).join("");
 
   // ===== ເບີໂທ =====
   function renderPhones() {
@@ -408,6 +435,8 @@
     if (!district) return { error: "ກະລຸນາເລືອກເມືອງ" };
     const address = $("fAddress").value.trim();
     if (!address) return { error: "ກະລຸນາໃສ່ທີ່ຢູ່" };
+    const emergTypes = Array.from(document.querySelectorAll("#emergList input:checked")).map(function (x) { return x.value; });
+    if (service === "emerg" && !emergTypes.length) return { error: "ກະລຸນາເລືອກບໍລິການຢ່າງໜ້ອຍ 1 ຢ່າງ" };
     const lat = parseFloat($("fLat").value), lng = parseFloat($("fLng").value);
     if (!validCoords(lat, lng)) return { error: "ກະລຸນາປັກພິກັດໃນແຜນທີ່" };
     const phones = [];
@@ -434,6 +463,7 @@
         address: address,
         province: province,
         district: district,
+        emergTypes: service === "emerg" ? emergTypes : [],
         lat: lat,
         lng: lng,
         phones: phones,
@@ -453,6 +483,7 @@
       business: "ກະລຸນາໃສ່ຊື່ຮ້ານ",
       address: "ກະລຸນາໃສ່ທີ່ຢູ່",
       district: "ກະລຸນາເລືອກແຂວງ ແລະ ເມືອງໃຫ້ຖືກຕ້ອງ",
+      emergTypes: "ກະລຸນາເລືອກບໍລິການຢ່າງໜ້ອຍ 1 ຢ່າງ",
       pin: "ກະລຸນາປັກພິກັດໃນແຜນທີ່",
       phone: "ກະລຸນາໃສ່ເບີໂທຫຼັກ (8–11 ຕົວເລກ)",
       email: "ອີເມວບໍ່ຖືກຕ້ອງ",
