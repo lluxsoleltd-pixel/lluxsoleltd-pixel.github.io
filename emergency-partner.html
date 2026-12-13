@@ -21,6 +21,10 @@
   .msg { min-height:20px; font-size:14px; margin-top:8px; }
   .hidden { display:none !important; }
   ul { margin:6px 0 0; padding-left:20px; line-height:1.7; }
+  .btns { display:flex; gap:8px; margin-top:8px; }
+  .btn2 { flex:1; text-align:center; padding:10px; border-radius:10px; background:#fff; color:#1d2330; font-weight:700; text-decoration:none; border:0; font-size:15px; cursor:pointer; }
+  .btn2.ok { background:#1f8a4c; color:#fff; }
+  .link { color:#fff; }
   .pill { display:inline-block; padding:4px 10px; border-radius:999px; background:#fff; color:#1d2330; font-size:13px; font-weight:700; margin-top:6px; }
 </style>
 </head>
@@ -52,6 +56,12 @@
     <div class="card">
       <h2>ບໍລິການທີ່ໃຫ້</h2>
       <ul id="pTypes"></ul>
+    </div>
+    <div class="card">
+      <h2>ຄຳຂໍບໍລິການ</h2>
+      <div class="muted">ຄຳຂໍທີ່ລູກຄ້າສົ່ງມາຫາທ່ານ ຈະສະແດງທີ່ນີ້ ແລະ ທ່ານຕ້ອງກົດຮັບງານ</div>
+      <div id="reqList" style="margin-top:8px"></div>
+      <button id="btnRefresh" class="ghost" type="button">ໂຫຼດຄຳຂໍໃໝ່</button>
     </div>
     <button id="btnLogout" class="ghost" type="button">ອອກຈາກລະບົບ</button>
   </div>
@@ -93,9 +103,35 @@
     $("pTypes").innerHTML = (p.types || []).map(function (k) { return "<li>" + esc(LABELS[k] || k) + "</li>"; }).join("");
     setAvail(!!p.available);
     if (window.LluxNotify) LluxNotify.login("emerg", p.name);
+    loadRequests();
+    if (!timer) timer = setInterval(loadRequests, 30000);
   }
+  let timer = null;
+
+  async function loadRequests() {
+    if (!me) return;
+    const res = await post({ type: "emergreqs", name: me.name, pin: me.pin }).catch(function () { return null; });
+    if (!res || !res.ok) { $("reqList").innerHTML = '<div class="muted">ໂຫຼດບໍ່ໄດ້</div>'; return; }
+    if (!res.requests.length) { $("reqList").innerHTML = '<div class="muted">ຍັງບໍ່ມີຄຳຂໍ</div>'; return; }
+    $("reqList").innerHTML = res.requests.map(function (r, i) {
+      const map = (r.lat && r.lng) ? ' <a class="link" target="_blank" rel="noopener" href="https://maps.google.com/?q=' + encodeURIComponent(r.lat + "," + r.lng) + '">ເບິ່ງແຜນທີ່</a>' : "";
+      return '<div class="card" style="margin:8px 0;padding:10px"><div><b>' + esc(r.label) + '</b></div>' +
+        '<div class="muted">' + esc(r.customerName) + ' · ' + esc(r.customerPhone) + map + '</div>' +
+        '<div class="btns"><a class="btn2" href="tel:' + esc(r.customerPhone) + '">ໂທ</a>' +
+        '<button type="button" class="btn2 ok" data-req="' + esc(r.reqId) + '">ຮັບງານ</button></div></div>';
+    }).join("");
+  }
+  $("reqList").addEventListener("click", async function (ev) {
+    const b = ev.target.closest("button[data-req]");
+    if (!b || !me) return;
+    b.disabled = true;
+    const res = await post({ type: "emergaccept", name: me.name, pin: me.pin, reqId: b.dataset.req }).catch(function () { return null; });
+    if (res && res.ok) loadRequests(); else { b.disabled = false; alert("ບໍ່ສຳເລັດ, ລອງໃໝ່"); }
+  });
+  $("btnRefresh").addEventListener("click", loadRequests);
   function logout() {
     me = null; save(null);
+    if (timer) { clearInterval(timer); timer = null; }
     $("mainBox").classList.add("hidden");
     $("loginBox").classList.remove("hidden");
     $("emPin").value = "";

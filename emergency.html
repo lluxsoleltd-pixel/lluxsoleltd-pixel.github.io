@@ -5,19 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLUX-e ບໍລິການສຸກເສີນ</title>
 <style>
-  :root { --text:#1d2330; --muted:#6b7385; --line:#e3e6ec; --red:#e02020; --bg:#ffffff; }
+  :root { --text:#1d2330; --muted:#6b7385; --line:#e3e6ec; --red:#e02020; --green:#1f8a4c; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Noto Sans Lao",sans-serif; }
+  body { margin:0; background:#fff; color:var(--text); font-family:system-ui,-apple-system,"Noto Sans Lao",sans-serif; }
   .wrap { max-width:560px; margin:0 auto; padding:16px 16px 40px; }
   .top { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
   .back { width:40px; height:40px; border-radius:12px; border:1px solid var(--line); background:#fff; display:flex; align-items:center; justify-content:center; text-decoration:none; color:var(--red); font-size:20px; }
   h1 { font-size:22px; margin:0; color:var(--red); }
-  .note { background:#fff7f7; border:1px solid #f5c2c2; border-radius:12px; padding:12px; font-size:14px; line-height:1.6; margin:12px 0 16px; }
-  .item { display:flex; gap:12px; align-items:flex-start; padding:14px; border:1px solid var(--line); border-radius:14px; margin-bottom:10px; background:#fff; }
-  .item .ic { font-size:24px; line-height:1; flex:none; margin-top:2px; }
-  .item .t { font-size:15px; font-weight:700; }
-  .item .d { font-size:13px; color:var(--muted); margin-top:4px; line-height:1.5; }
+  .note { background:#fff7f7; border:1px solid #f5c2c2; border-radius:12px; padding:12px; font-size:14px; line-height:1.6; margin:12px 0 14px; }
+  .area { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  select, input { width:100%; padding:11px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--text); }
+  label { font-size:13px; color:var(--muted); display:block; margin-bottom:4px; }
+  .gps { width:100%; padding:11px; border:1px solid var(--line); border-radius:12px; background:#fff; font-size:15px; cursor:pointer; margin-bottom:6px; }
+  .small { font-size:13px; color:var(--muted); min-height:18px; }
   .sec { font-size:13px; color:var(--muted); margin:18px 0 6px; }
+  .item { display:flex; gap:12px; align-items:center; padding:14px; border:1px solid var(--line); border-radius:14px; margin-bottom:10px; background:#fff; cursor:pointer; width:100%; text-align:left; font-family:inherit; color:inherit; }
+  .item .ic { font-size:24px; line-height:1; flex:none; }
+  .item .t { font-size:15px; font-weight:700; }
+  .item .d { font-size:13px; color:var(--muted); margin-top:2px; }
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
+  .overlay.hidden { display:none; }
+  .sheet { background:#fff; width:100%; max-width:560px; border-radius:18px 18px 0 0; padding:16px; max-height:85vh; overflow-y:auto; }
+  .sheet-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .sheet-top h2 { margin:0; font-size:18px; }
+  .x { width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:#fff; font-size:16px; cursor:pointer; }
+  .prov { border:1px solid var(--line); border-radius:14px; padding:12px; margin-top:10px; }
+  .prov .n { font-weight:700; font-size:15px; }
+  .prov .m { font-size:13px; color:var(--muted); margin-top:2px; }
+  .btns { display:flex; gap:8px; margin-top:10px; }
+  .btn { flex:1; text-align:center; padding:10px; border-radius:10px; border:0; font-size:15px; font-weight:700; cursor:pointer; text-decoration:none; background:var(--green); color:#fff; }
+  .btn.call { background:#fff; color:var(--green); border:1px solid var(--green); }
+  .btn:disabled { opacity:.6; }
+  .hidden { display:none !important; }
+  .cust { margin-top:12px; }
+  .cust input { margin-bottom:8px; }
 </style>
 </head>
 <body>
@@ -27,24 +48,155 @@
     <h1>ບໍລິການສຸກເສີນ</h1>
   </div>
 
-  <div class="note">ລາຄາ ແລະ ລາຍລະອຽດ ຊ່າງ ຫຼື ຜູ້ໃຫ້ບໍລິການຈະປະເມີນ ແລະ ລົມກັບທ່ານໂດຍກົງ.</div>
+  <div class="note">ລາຄາ ແລະ ລາຍລະອຽດ ຜູ້ໃຫ້ບໍລິການຈະປະເມີນ ແລະ ລົມກັບທ່ານໂດຍກົງ. ຖ້າເປັນເຫດດ່ວນ ໃຫ້ໂທຫາເບີຂອງໜ່ວຍນັ້ນທັນທີ.</div>
 
-  <div class="sec">ກູ້ໄພ ແລະ ດັບເພີງ</div>
-  <div class="item"><div class="ic">🚑</div><div><div class="t">ບໍລິການໜ່ວຍກູ້ໄພດ່ວນ 1624</div><div class="d">ເລືອກໜ່ວຍກູ້ໄພທີ່ໃກ້ຈຸດເກີດເຫດທີ່ສຸດ ແລະ ໂທຫາໄດ້ທັນທີ</div></div></div>
-  <div class="item"><div class="ic">🧯</div><div><div class="t">ໜ່ວຍກູ້ໄພດັບເພີງ 119</div><div class="d">ເລືອກໜ່ວຍດັບເພີງທີ່ໃກ້ທີ່ສຸດ ແລະ ໂທຫາໄດ້ທັນທີ</div></div></div>
+  <div class="area">
+    <div><label for="prov">ແຂວງ</label><select id="prov"><option value="">ທຸກແຂວງ</option></select></div>
+    <div><label for="dist">ເມືອງ</label><select id="dist"><option value="">ທຸກເມືອງ</option></select></div>
+  </div>
+  <button type="button" class="gps" id="btnGps">ໃຊ້ຕຳແໜ່ງປັດຈຸບັນ ເພື່ອຮຽງຕາມໃກ້ທີ່ສຸດ</button>
+  <div class="small" id="gpsMsg"></div>
 
-  <div class="sec">ຊ່າງ ແລະ ການສ້ອມແປງ</div>
-  <div class="item"><div class="ic">🔧</div><div><div class="t">ຕິດຕັ້ງ, ສ້ອມແປງ, ລ້າງແອດ່ວນ</div><div class="d">ເລືອກຊ່າງທີ່ໃກ້ທີ່ສຸດໃນເມືອງ ແລະ ແຂວງຂອງທ່ານ</div></div></div>
-  <div class="item"><div class="ic">🚗</div><div><div class="t">ສ້ອມແປງລົດເຄື່ອນທີ່ດ່ວນ</div><div class="d">ເລືອກຊ່າງທີ່ໃກ້ທີ່ສຸດໃນເມືອງ ແລະ ແຂວງຂອງທ່ານ</div></div></div>
-  <div class="item"><div class="ic">🏠</div><div><div class="t">ສ້ອມແປງຫຼັງຄາບ້ານ ຫຼື ເຮືອນຂະໜາດນ້ອຍ</div><div class="d">ຊ່າງ 1-2 ຄົນ, ເລືອກຊ່າງທີ່ໃກ້ທີ່ສຸດໃນເມືອງ ແລະ ແຂວງຂອງທ່ານ</div></div></div>
-  <div class="item"><div class="ic">🚪</div><div><div class="t">ສ້ອມແປງປະຕູໂຄ່ງ</div><div class="d">ເລືອກຊ່າງທີ່ໃກ້ທີ່ສຸດໃນເມືອງ ແລະ ແຂວງຂອງທ່ານ</div></div></div>
-  <div class="item"><div class="ic">🧊</div><div><div class="t">ສ້ອມແປງເຄື່ອງໃຊ້ໄຟຟ້າເຖິງໜ້າບ້ານ</div><div class="d">ແອ, ຕູ້ເຢັນ, ເຄື່ອງຊັກຜ້າ, ປັ໊ມນ້ຳ ແລະ ເຄື່ອງໃຊ້ໄຟຟ້າອື່ນໆ. ເລືອກຊ່າງທີ່ໃກ້ທີ່ສຸດໃນເມືອງ ແລະ ແຂວງຂອງທ່ານ</div></div></div>
-
-  <div class="sec">ຊ່າງໄຟຟ້າ ແລະ ກໍ່ສ້າງ</div>
-  <div class="item"><div class="ic">💡</div><div><div class="t">ຊ່າງໄຟຟ້າໃນອາຄານບ້ານຢູ່</div></div></div>
-  <div class="item"><div class="ic">🏭</div><div><div class="t">ຊ່າງໄຟຟ້າລະບົບໂຮງງານ</div></div></div>
-  <div class="item"><div class="ic">🏗️</div><div><div class="t">ຊ່າງຮັບເໝົາກໍ່ສ້າງທົ່ວໄປ</div></div></div>
-  <div class="item"><div class="ic">👷</div><div><div class="t">ກຳມະກອນແບບລາຍວັນ</div></div></div>
+  <div id="cats"></div>
 </div>
+
+<div class="overlay hidden" id="ovl">
+  <div class="sheet">
+    <div class="sheet-top"><h2 id="shTitle"></h2><button type="button" class="x" id="btnX">✕</button></div>
+    <div class="small" id="shSub"></div>
+    <div id="provList"></div>
+    <div class="cust" id="custBox"></div>
+    <div class="small" id="reqMsg"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const API = "https://script.google.com/macros/s/AKfycbySjDcvpFS8AD4NkOGlv06LQfTWQ9WBCxh72XM8d-TNI4yRsyaIkMz_lg78DN0ccqSaBQ/exec";
+  const ME_KEY = "llux_me";
+  const $ = function (id) { return document.getElementById(id); };
+  const ITEMS = [
+    { g: "ກູ້ໄພ ແລະ ດັບເພີງ", list: [
+      { k: "rescue1624", ic: "🚑", t: "ບໍລິການໜ່ວຍກູ້ໄພດ່ວນ 1624", d: "ເລືອກໜ່ວຍທີ່ໃກ້ຈຸດເກີດເຫດ ແລະ ໂທຫາໄດ້ທັນທີ" },
+      { k: "fire119", ic: "🧯", t: "ໜ່ວຍກູ້ໄພດັບເພີງ 119", d: "ເລືອກໜ່ວຍດັບເພີງທີ່ໃກ້ທີ່ສຸດ ແລະ ໂທຫາໄດ້ທັນທີ" } ] },
+    { g: "ຊ່າງ ແລະ ການສ້ອມແປງ", list: [
+      { k: "repair_install", ic: "🔧", t: "ຕິດຕັ້ງ, ສ້ອມແປງ, ລ້າງແອດ່ວນ", d: "ຊ່າງທີ່ໃກ້ທີ່ສຸດໃນເມືອງ ແລະ ແຂວງຂອງທ່ານ" },
+      { k: "car_breakdown", ic: "🚗", t: "ສ້ອມແປງລົດເຄື່ອນທີ່ດ່ວນ", d: "ຊ່າງທີ່ໃກ້ທີ່ສຸດໃນເມືອງ ແລະ ແຂວງຂອງທ່ານ" },
+      { k: "roof_house", ic: "🏠", t: "ສ້ອມແປງຫຼັງຄາບ້ານ ຫຼື ເຮືອນຂະໜາດນ້ອຍ", d: "ຊ່າງ 1-2 ຄົນ, ໃກ້ທີ່ສຸດໃນເມືອງ ແລະ ແຂວງຂອງທ່ານ" },
+      { k: "door", ic: "🚪", t: "ສ້ອມແປງປະຕູໂຄ່ງ", d: "ຊ່າງທີ່ໃກ້ທີ່ສຸດໃນເມືອງ ແລະ ແຂວງຂອງທ່ານ" },
+      { k: "appliance", ic: "🧊", t: "ສ້ອມແປງເຄື່ອງໃຊ້ໄຟຟ້າເຖິງໜ້າບ້ານ", d: "ແອ, ຕູ້ເຢັນ, ເຄື່ອງຊັກຜ້າ, ປັ໊ມນ້ຳ ແລະ ອື່ນໆ" } ] },
+    { g: "ຊ່າງໄຟຟ້າ ແລະ ກໍ່ສ້າງ", list: [
+      { k: "elec_building", ic: "💡", t: "ຊ່າງໄຟຟ້າໃນອາຄານບ້ານຢູ່", d: "" },
+      { k: "elec_factory", ic: "🏭", t: "ຊ່າງໄຟຟ້າລະບົບໂຮງງານ", d: "" },
+      { k: "contractor", ic: "🏗️", t: "ຊ່າງຮັບເໝົາກໍ່ສ້າງທົ່ວໄປ", d: "" },
+      { k: "daily_labor", ic: "👷", t: "ກຳມະກອນແບບລາຍວັນ", d: "" } ] }
+  ];
+  const LABEL = {};
+  ITEMS.forEach(function (g) { g.list.forEach(function (x) { LABEL[x.k] = x.t; }); });
+  let geo = [], pos = null, curKey = "";
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  async function post(body) {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    return r.json();
+  }
+  function me() { try { return JSON.parse(localStorage.getItem(ME_KEY) || "{}"); } catch (e) { return {}; } }
+  function saveMe(o) { try { localStorage.setItem(ME_KEY, JSON.stringify(o)); } catch (e) {} }
+
+  // ແຂວງ-ເມືອງ
+  function fillProv() {
+    $("prov").innerHTML = '<option value="">ທຸກແຂວງ</option>' + geo.map(function (g) { return "<option>" + esc(g.p) + "</option>"; }).join("");
+    fillDist();
+  }
+  function fillDist() {
+    const g = geo.find(function (x) { return x.p === $("prov").value; });
+    $("dist").innerHTML = '<option value="">ທຸກເມືອງ</option>' + (g ? g.d.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join("") : "");
+  }
+  $("prov").addEventListener("change", fillDist);
+  fetch(API + "?type=geo").then(function (r) { return r.json(); }).then(function (r) { geo = (r && r.geo) || []; fillProv(); }).catch(function () {});
+
+  // ລາຍການບໍລິການ
+  $("cats").innerHTML = ITEMS.map(function (g) {
+    return '<div class="sec">' + esc(g.g) + '</div>' + g.list.map(function (x) {
+      return '<button type="button" class="item" data-k="' + x.k + '"><div class="ic">' + x.ic + '</div><div><div class="t">' + esc(x.t) + '</div>' +
+        (x.d ? '<div class="d">' + esc(x.d) + '</div>' : "") + '</div></button>';
+    }).join("");
+  }).join("");
+  $("cats").addEventListener("click", function (ev) {
+    const b = ev.target.closest("button[data-k]");
+    if (b) openItem(b.dataset.k);
+  });
+
+  // GPS
+  $("btnGps").addEventListener("click", function () {
+    if (!navigator.geolocation) { $("gpsMsg").textContent = "ເບຣາວເຊີນີ້ບໍ່ຮອງຮັບຕຳແໜ່ງ"; return; }
+    $("gpsMsg").textContent = "ກຳລັງຫາຕຳແໜ່ງ...";
+    navigator.geolocation.getCurrentPosition(function (p) {
+      pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+      $("gpsMsg").textContent = "ຮຽງຕາມໃກ້ທີ່ສຸດແລ້ວ";
+      if (curKey) loadProviders();
+    }, function () { $("gpsMsg").textContent = "ຫາຕຳແໜ່ງບໍ່ໄດ້"; }, { enableHighAccuracy: true, timeout: 15000 });
+  });
+
+  // ຜູ້ໃຫ້ບໍລິການ
+  function openItem(k) {
+    curKey = k;
+    $("shTitle").textContent = LABEL[k] || "";
+    $("shSub").textContent = "ເລືອກຜູ້ໃຫ້ບໍລິການ ແລ້ວໂທຫາ ຫຼື ຂໍບໍລິການ";
+    $("reqMsg").textContent = "";
+    $("ovl").classList.remove("hidden");
+    loadProviders();
+  }
+  function closeSheet() { $("ovl").classList.add("hidden"); curKey = ""; }
+  $("btnX").addEventListener("click", closeSheet);
+  $("ovl").addEventListener("click", function (ev) { if (ev.target === $("ovl")) closeSheet(); });
+
+  async function loadProviders() {
+    $("provList").innerHTML = '<div class="small">ກຳລັງໂຫຼດ...</div>';
+    const body = { type: "emergproviders", item: curKey, province: $("prov").value, district: $("dist").value };
+    if (pos) { body.lat = pos.lat; body.lng = pos.lng; }
+    const res = await post(body).catch(function () { return null; });
+    if (!res || !res.ok) { $("provList").innerHTML = '<div class="small">ໂຫຼດບໍ່ໄດ້, ລອງໃໝ່</div>'; return; }
+    if (!res.providers.length) { $("provList").innerHTML = '<div class="small">ຍັງບໍ່ມີຜູ້ໃຫ້ບໍລິການໃນເຂດນີ້ ລອງເລືອກແຂວງ ຫຼື ເມືອງອື່ນ</div>'; return; }
+    $("provList").innerHTML = res.providers.map(function (p, i) {
+      const dist = p.km !== null && p.km !== undefined ? ' · ~' + Number(p.km).toFixed(1) + ' km' : "";
+      return '<div class="prov"><div class="n">' + esc(p.unitName || p.name) + '</div>' +
+        '<div class="m">' + esc(p.name) + ' · ' + esc([p.province, p.district].filter(Boolean).join(' · ')) + esc(dist) + '</div>' +
+        '<div class="btns"><a class="btn call" href="tel:' + esc(p.phone) + '">ໂທ</a>' +
+        '<button type="button" class="btn" data-i="' + i + '">ຂໍບໍລິການ</button></div></div>';
+    }).join("");
+    $("provList").dataset.json = JSON.stringify(res.providers);
+    $("custBox").innerHTML = "";
+  }
+
+  $("provList").addEventListener("click", function (ev) {
+    const b = ev.target.closest("button[data-i]");
+    if (!b) return;
+    const list = JSON.parse($("provList").dataset.json || "[]");
+    requestFrom(list[Number(b.dataset.i)]);
+  });
+
+  function requestFrom(p) {
+    const m = me();
+    if (!m.name || !m.phone) {
+      $("custBox").innerHTML = '<div class="small">ກະລຸນາໃສ່ຊື່ ແລະ ເບີໂທຂອງທ່ານ</div>' +
+        '<input id="cName" placeholder="ຊື່"><input id="cPhone" type="tel" inputmode="tel" placeholder="ເບີໂທ">' +
+        '<button type="button" class="btn" id="btnSend">ສົ່ງຄຳຂໍ</button>';
+      $("btnSend").onclick = function () { saveMe({ name: $("cName").value.trim(), phone: $("cPhone").value.trim() }); sendReq(p); };
+      return;
+    }
+    sendReq(p);
+  }
+  async function sendReq(p) {
+    const m = me();
+    const body = { type: "emergrequest", item: curKey, providerName: p.name, customerName: m.name, customerPhone: m.phone };
+    if (pos) { body.lat = pos.lat; body.lng = pos.lng; }
+    $("reqMsg").textContent = "ກຳລັງສົ່ງ...";
+    const res = await post(body).catch(function () { return null; });
+    if (res && res.ok) $("reqMsg").textContent = "ສົ່ງຄຳຂໍແລ້ວ ລໍຖ້າຜູ້ໃຫ້ບໍລິການຮັບງານ. ຖ້າເປັນເຫດດ່ວນ ໃຫ້ໂທຫາເລີຍ.";
+    else $("reqMsg").textContent = res && res.reason === "unavailable" ? "ຜູ້ໃຫ້ບໍລິການນີ້ບໍ່ໄດ້ເປີດຮັບງານແລ້ວ ລອງໃໝ່" : "ບໍ່ສຳເລັດ, ລອງໃໝ່";
+  }
+})();
+</script>
 </body>
 </html>
