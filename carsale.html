@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLUX-e ຊື້ຂາຍລົດ</title>
+<style>
+  :root { --text:#1d2330; --muted:#6b7385; --line:#e3e6ec; --green:#1f8a4c; --red:#e02020; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--text); font-family:system-ui,-apple-system,"Noto Sans Lao",sans-serif; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px 16px 60px; }
+  .top { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .back { width:40px; height:40px; border-radius:12px; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; text-decoration:none; color:var(--text); font-size:20px; }
+  h1 { font-size:20px; margin:0; flex:1; }
+  .btn { padding:12px 14px; border-radius:12px; border:0; background:var(--green); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+  .btn.ghost { background:#fff; color:var(--green); border:1px solid var(--green); }
+  .btn:disabled { opacity:.55; }
+  input, select, textarea { width:100%; padding:11px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--text); margin-bottom:8px; font-family:inherit; }
+  label { font-size:13px; color:var(--muted); display:block; margin:6px 0 4px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .card { border:1px solid var(--line); border-radius:16px; overflow:hidden; margin-bottom:12px; background:#fff; }
+  .card img.cover { width:100%; height:200px; object-fit:cover; background:#f3f4f6; display:block; }
+  .body { padding:12px 14px; }
+  .title { font-size:16px; font-weight:700; }
+  .price { color:var(--red); font-weight:700; margin-top:4px; }
+  .muted { font-size:13px; color:var(--muted); margin-top:4px; }
+  .ovl { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:50; overflow-y:auto; }
+  .ovl.hidden, .hidden { display:none !important; }
+  .sheet { background:#fff; max-width:560px; margin:24px auto; border-radius:18px; padding:16px; }
+  .gal { display:flex; gap:6px; overflow-x:auto; margin:8px 0; }
+  .gal img { width:160px; height:120px; object-fit:cover; border-radius:10px; flex:none; background:#f3f4f6; }
+  video { width:100%; border-radius:12px; background:#000; margin-top:8px; }
+  .msg { font-size:14px; color:var(--muted); min-height:20px; margin:6px 0; }
+  .chip { display:inline-block; padding:6px 12px; border:1px solid var(--line); border-radius:999px; margin:4px 4px 0 0; font-size:14px; cursor:pointer; background:#fff; }
+  .chip.on { background:var(--green); color:#fff; border-color:var(--green); }
+  .prog { height:6px; background:#eee; border-radius:6px; overflow:hidden; margin:6px 0; }
+  .prog > div { height:100%; width:0; background:var(--green); transition:width .2s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="car.html" aria-label="ກັບ">‹</a>
+    <h1>ຊື້ຂາຍລົດມືສອງ</h1>
+    <button class="btn" id="btnSell">ປະກາດຂາຍ</button>
+  </div>
+
+  <div class="row2">
+    <select id="fProv"><option value="">ທຸກແຂວງ</option></select>
+    <select id="fDist"><option value="">ທຸກເມືອງ</option></select>
+  </div>
+  <input id="fBrand" placeholder="ຍີ່ຫໍ້ (ເຊັ່ນ Toyota)">
+  <div class="msg" id="listMsg"></div>
+  <div id="list"></div>
+</div>
+
+<!-- ລາຍລະອຽດລົດ -->
+<div class="ovl hidden" id="ovlDetail">
+  <div class="sheet">
+    <div class="top"><h1 id="dTitle"></h1><button class="btn ghost" id="btnDClose">ປິດ</button></div>
+    <div class="gal" id="dPhotos"></div>
+    <div id="dVideo"></div>
+    <div class="muted" id="dInfo"></div>
+    <div id="dDetail" style="margin-top:8px;white-space:pre-wrap"></div>
+    <a class="btn" id="dCall" href="#" style="display:inline-block;text-decoration:none;margin-top:12px">ໂທຫາຜູ້ຂາຍ</a>
+  </div>
+</div>
+
+<!-- ຟອມປະກາດຂາຍ -->
+<div class="ovl hidden" id="ovlSell">
+  <div class="sheet">
+    <div class="top"><h1>ປະກາດຂາຍລົດ</h1><button class="btn ghost" id="btnSClose">ປິດ</button></div>
+    <label>ຊື່ຜູ້ຂາຍ</label><input id="sName">
+    <label>ເບີໂທ</label><input id="sPhone" type="tel" inputmode="tel">
+    <div class="row2">
+      <div><label>ຍີ່ຫໍ້</label><input id="sBrand"></div>
+      <div><label>ລຸ້ນ</label><input id="sModel"></div>
+    </div>
+    <div class="row2">
+      <div><label>ປີ</label><input id="sYear" inputmode="numeric"></div>
+      <div><label>ລາຄາ (ກີບ)</label><input id="sPrice" inputmode="numeric"></div>
+    </div>
+    <div class="row2">
+      <div><label>ແຂວງ</label><select id="sProv"></select></div>
+      <div><label>ເມືອງ</label><select id="sDist"></select></div>
+    </div>
+    <label>ລາຍລະອຽດ</label><textarea id="sDetail" rows="3"></textarea>
+    <label>ຮູບພາບ (1-10 ຮູບ)</label><input id="sPhotos" type="file" accept="image/*" multiple>
+    <label>ວີດິໂອ (ບໍ່ບັງຄັບ, ສູງສຸດ 3 ນາທີ / 100 MB)</label><input id="sVideo" type="file" accept="video/*">
+    <div class="prog"><div id="sProg"></div></div>
+    <div class="msg" id="sMsg"></div>
+    <button class="btn" id="btnSubmit" style="width:100%">ສົ່ງປະກາດ</button>
+  </div>
+</div>
+
+<script src="llux-media.js"></script>
+<script>
+(function () {
+  const API = "https://script.google.com/macros/s/AKfycbySjDcvpFS8AD4NkOGlv06LQfTWQ9WBCxh72XM8d-TNI4yRsyaIkMz_lg78DN0ccqSaBQ/exec";
+  LluxMedia.init(API);
+  const $ = (id) => document.getElementById(id);
+  let geo = [], items = [];
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+  function money(n) { return Number(n || 0).toLocaleString("en-US") + " ກີບ"; }
+  async function getJson(url) { return (await fetch(url, { cache: "no-store" })).json(); }
+  async function post(body) {
+    return (await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })).json();
+  }
+
+  // ແຂວງ/ເມືອງ
+  function fillSelect(sel, list, first) {
+    sel.innerHTML = first + list.map((x) => "<option>" + esc(x) + "</option>").join("");
+  }
+  fetch(API + "?type=geo").then((r) => r.json()).then((r) => {
+    geo = (r && r.geo) || [];
+    fillSelect($("fProv"), geo.map((g) => g.p), '<option value="">ທຸກແຂວງ</option>');
+    fillSelect($("sProv"), geo.map((g) => g.p), "<option value=''>ເລືອກແຂວງ</option>");
+  }).catch(() => {});
+  function distsOf(p) { const g = geo.find((x) => x.p === p); return g ? g.d : []; }
+  $("fProv").addEventListener("change", () => { fillSelect($("fDist"), distsOf($("fProv").value), '<option value="">ທຸກເມືອງ</option>'); loadList(); });
+  $("fDist").addEventListener("change", loadList);
+  $("sProv").addEventListener("change", () => fillSelect($("sDist"), distsOf($("sProv").value), "<option value=''>ເລືອກເມືອງ</option>"));
+  let t = null;
+  $("fBrand").addEventListener("input", () => { clearTimeout(t); t = setTimeout(loadList, 400); });
+
+  // ລາຍການ
+  async function loadList() {
+    $("listMsg").textContent = "ກຳລັງໂຫຼດ...";
+    const q = new URLSearchParams({ type: "carsalelist", province: $("fProv").value, district: $("fDist").value, brand: $("fBrand").value.trim() });
+    const res = await getJson(API + "?" + q.toString()).catch(() => null);
+    if (!res || !res.ok) { $("listMsg").textContent = "ໂຫຼດບໍ່ໄດ້, ລອງໃໝ່"; return; }
+    items = res.items || [];
+    $("listMsg").textContent = items.length ? "" : "ຍັງບໍ່ມີລົດປະກາດຂາຍ";
+    $("list").innerHTML = items.map((it, i) =>
+      '<div class="card" data-i="' + i + '" style="cursor:pointer">' +
+        (it.photos[0] ? '<img class="cover" src="' + esc(it.photos[0]) + '" alt="">' : '<div class="cover"></div>') +
+        '<div class="body"><div class="title">' + esc(it.brand) + ' ' + esc(it.model) + (it.year ? ' (' + esc(it.year) + ')' : '') + '</div>' +
+        '<div class="price">' + money(it.price) + '</div>' +
+        '<div class="muted">' + esc([it.province, it.district].filter(Boolean).join(' · ')) + (it.video ? ' · ມີວີດິໂອ' : '') + '</div></div></div>'
+    ).join("");
+  }
+  $("list").addEventListener("click", (ev) => {
+    const c = ev.target.closest(".card[data-i]");
+    if (c) openDetail(items[Number(c.dataset.i)]);
+  });
+
+  // ລາຍລະອຽດ
+  function openDetail(it) {
+    $("dTitle").textContent = it.brand + " " + it.model;
+    $("dPhotos").innerHTML = it.photos.map((u) => '<img src="' + esc(u) + '" alt="">').join("");
+    $("dVideo").innerHTML = it.video ? '<video controls playsinline preload="metadata" src="' + esc(it.video) + '"></video>' : "";
+    $("dInfo").textContent = money(it.price) + " · ປີ " + (it.year || "-") + " · " + [it.province, it.district].filter(Boolean).join(" · ") + " · ຜູ້ຂາຍ: " + it.name;
+    $("dDetail").textContent = it.detail || "";
+    $("dCall").href = "tel:" + it.phone;
+    $("ovlDetail").classList.remove("hidden");
+  }
+  $("btnDClose").addEventListener("click", () => { $("ovlDetail").classList.add("hidden"); $("dVideo").innerHTML = ""; });
+
+  // ປະກາດຂາຍ
+  $("btnSell").addEventListener("click", () => $("ovlSell").classList.remove("hidden"));
+  $("btnSClose").addEventListener("click", () => $("ovlSell").classList.add("hidden"));
+
+  function sMsg(t) { $("sMsg").textContent = t; }
+  async function submitSale() {
+    const v = {
+      name: $("sName").value.trim(), phone: $("sPhone").value.trim(), brand: $("sBrand").value.trim(), model: $("sModel").value.trim(),
+      year: $("sYear").value.trim(), price: $("sPrice").value.replace(/[^\d]/g, ""), province: $("sProv").value, district: $("sDist").value,
+      detail: $("sDetail").value.trim()
+    };
+    if (!v.name || v.phone.replace(/\D/g, "").length < 8) return sMsg("ໃສ່ຊື່ ແລະ ເບີໂທໃຫ້ຖືກຕ້ອງ");
+    if (!v.brand || !v.model) return sMsg("ໃສ່ຍີ່ຫໍ້ ແລະ ລຸ້ນ");
+    if (!v.price) return sMsg("ໃສ່ລາຄາ");
+    const files = Array.from($("sPhotos").files || []);
+    if (files.length < 1 || files.length > 10) return sMsg("ເລືອກຮູບ 1-10 ຮູບ");
+    const videoFile = $("sVideo").files[0] || null;
+    $("btnSubmit").disabled = true;
+    try {
+      const photos = [];
+      for (let i = 0; i < files.length; i++) {
+        sMsg("ກຳລັງອັບໂຫຼດຮູບ " + (i + 1) + "/" + files.length + "...");
+        const r = await LluxMedia.upload(files[i], "photo", (p) => setProg((i + p) / (files.length + (videoFile ? 1 : 0))));
+        photos.push(r.fileId);
+      }
+      let video = "";
+      if (videoFile) {
+        sMsg("ກຳລັງອັບໂຫຼດວີດິໂອ...");
+        const r = await LluxMedia.upload(videoFile, "video", (p) => setProg((files.length + p) / (files.length + 1)));
+        video = r.fileId;
+      }
+      sMsg("ກຳລັງສົ່ງປະກາດ...");
+      const res = await post(Object.assign(v, { type: "carsalecreate", photos: photos, video: video }));
+      if (res && res.ok) {
+        sMsg("ສົ່ງປະກາດແລ້ວ, ລໍແອດມິນກວດກ່ອນສະແດງ");
+        setProg(0); $("sPhotos").value = ""; $("sVideo").value = "";
+      } else sMsg(reasonText(res && res.reason));
+    } catch (e) {
+      sMsg(reasonText(e.message));
+    } finally { $("btnSubmit").disabled = false; }
+  }
+  function setProg(p) { $("sProg").style.width = Math.round(p * 100) + "%"; }
+  function reasonText(r) {
+    return ({ size: "ໄຟລ໌ໃຫຍ່ເກີນກຳນົດ (ວີດິໂອ 100 MB, ຮູບ 10 MB)", duration: "ວີດິໂອຍາວເກີນ 3 ນາທີ", video: "ວີດິໂອນີ້ເປີດບໍ່ໄດ້",
+      network: "ເນັດຂາດຕອນອັບໂຫຼດ, ລອງໃໝ່", photos: "ຮູບຕ້ອງ 1-10 ຮູບ", phone: "ເບີໂທບໍ່ຖືກຕ້ອງ", price: "ລາຄາບໍ່ຖືກຕ້ອງ" })[r] || "ບໍ່ສຳເລັດ, ລອງໃໝ່";
+  }
+  $("btnSubmit").addEventListener("click", submitSale);
+
+  loadList();
+})();
+</script>
+</body>
+</html>

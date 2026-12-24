@@ -44,6 +44,7 @@
     <button data-p="ledger" class="on">ຈ່າຍເງິນ ແລະ ແທັກຊີ່</button>
     <button data-p="reg">ກວດລົງທະບຽນ</button>
     <button data-p="land">ທີ່ດິນ</button>
+    <button data-p="car" class="hidden">ຊື້ຂາຍລົດ</button>
     <button data-p="team" class="hidden">ທີມງານ</button>
   </div>
 
@@ -80,6 +81,14 @@
   </div>
   <div id="panelReg" class="hidden"><iframe id="frameReg" class="panel" title="ກວດລົງທະບຽນ"></iframe></div>
   <div id="panelLand" class="hidden"><iframe id="frameLand" class="panel" title="ທີ່ດິນ"></iframe></div>
+  <div id="panelCar" class="hidden">
+    <div class="card">
+      <h2>ລາຍການຊື້ຂາຍລົດລໍອະນຸມັດ</h2>
+      <div class="muted">ກົດອະນຸມັດເພື່ອໃຫ້ສະແດງໃນແອັບ, ຫຼື ປະຕິເສດ.</div>
+      <div class="msg" id="carMsg"></div>
+    </div>
+    <div id="carList"></div>
+  </div>
   <div id="panelTeam" class="hidden">
     <div class="card">
       <h2>ທີມງານແອດມິນ</h2>
@@ -88,6 +97,7 @@
       <label class="chkrow"><input type="checkbox" id="tmLedger"> ຈ່າຍເງິນ ແລະ ແທັກຊີ່</label>
       <label class="chkrow"><input type="checkbox" id="tmReg"> ກວດລົງທະບຽນ</label>
       <label class="chkrow"><input type="checkbox" id="tmLand"> ທີ່ດິນ</label>
+      <label class="chkrow"><input type="checkbox" id="tmCar"> ຊື້ຂາຍລົດ</label>
       <button id="btnTmAdd">ເພີ່ມແອດມິນ</button>
       <div id="tmMsg" class="msg"></div>
     </div>
@@ -160,9 +170,9 @@
     const m = window.me || {};
     $("loginBox").classList.add("hidden");
     $("mtabs").classList.remove("hidden");
-    const perm = { ledger: !!m.ledger, reg: !!m.reg, land: !!m.land, team: !!m.owner };
+    const perm = { ledger: !!m.ledger, reg: !!m.reg, land: !!m.land, car: !!m.car, team: !!m.owner };
     Object.keys(perm).forEach((k) => document.querySelector('#mtabs [data-p="' + k + '"]').classList.toggle("hidden", !perm[k]));
-    const first = ["ledger", "reg", "land", "team"].find((k) => perm[k]) || "ledger";
+    const first = ["ledger", "reg", "land", "car", "team"].find((k) => perm[k]) || "ledger";
     showPanel(first);
     if (first === "ledger") showTab(currentTab());
   }
@@ -309,7 +319,9 @@
     $("panelReg").classList.toggle("hidden", p !== "reg");
     $("panelLand").classList.toggle("hidden", p !== "land");
     $("panelTeam").classList.toggle("hidden", p !== "team");
+    $("panelCar").classList.toggle("hidden", p !== "car");
     if (p === "team") loadTeam();
+    if (p === "car") loadCarSales();
     if (p === "reg" && !$("frameReg").getAttribute("src")) $("frameReg").src = "register-admin.html?embed=1";
     if (p === "land" && !$("frameLand").getAttribute("src")) $("frameLand").src = "land-admin.html?embed=1";
   }
@@ -335,6 +347,7 @@
     if (u.ledger) t.push("ຈ່າຍເງິນ/ແທັກຊີ່");
     if (u.reg) t.push("ລົງທະບຽນ");
     if (u.land) t.push("ທີ່ດິນ");
+    if (u.car) t.push("ຊື້ຂາຍລົດ");
     return t.length ? t.join(", ") : "ບໍ່ມີສິດ";
   }
   function teamMsg(t) { $("tmMsg").textContent = t; }
@@ -356,10 +369,10 @@
     const name = $("tmName").value.trim();
     if (!name) { teamMsg("ໃສ່ຊື່ກ່ອນ"); return; }
     const res = await post({ type: "adminuseradd", adminPin: adminPin, name: name,
-      ledger: $("tmLedger").checked, reg: $("tmReg").checked, land: $("tmLand").checked }).catch(() => null);
+      ledger: $("tmLedger").checked, reg: $("tmReg").checked, land: $("tmLand").checked, car: $("tmCar").checked }).catch(() => null);
     if (res && res.ok) {
       teamMsg("ລະຫັດຂອງ " + name + " ແມ່ນ: " + res.pin + " (ບັນທຶກໄວ້ ຈະບໍ່ສະແດງອີກ)");
-      $("tmName").value = ""; $("tmLedger").checked = $("tmReg").checked = $("tmLand").checked = false;
+      $("tmName").value = ""; $("tmLedger").checked = $("tmReg").checked = $("tmLand").checked = $("tmCar").checked = false;
       loadTeam();
     } else teamMsg(res && res.reason === "exists" ? "ມີຊື່ນີ້ແລ້ວ" : "ບໍ່ສຳເລັດ, ລອງໃໝ່");
   }
@@ -372,7 +385,8 @@
     const ledger = confirm("ໃຫ້ສິດ ຈ່າຍເງິນ ແລະ ແທັກຊີ່ ບໍ?\n(ຕົກລົງ = ມີ, ຍົກເລີກ = ບໍ່ມີ)");
     const reg = confirm("ໃຫ້ສິດ ກວດລົງທະບຽນ ບໍ?");
     const land = confirm("ໃຫ້ສິດ ທີ່ດິນ ບໍ?");
-    const res = await setUser(u, { ledger: ledger, reg: reg, land: land });
+    const car = confirm("ໃຫ້ສິດ ຊື້ຂາຍລົດ ບໍ?");
+    const res = await setUser(u, { ledger: ledger, reg: reg, land: land, car: car });
     if (res && res.ok) { teamMsg("ອັບເດດສິດແລ້ວ"); loadTeam(); } else teamMsg("ບໍ່ສຳເລັດ");
   }
   async function toggleUser(i) {
@@ -388,6 +402,29 @@
     if (res && res.ok) { teamMsg("ລະຫັດໃໝ່ຂອງ " + u.name + ": " + res.pin); loadTeam(); } else teamMsg("ບໍ່ສຳເລັດ");
   }
   $("btnTmAdd").addEventListener("click", addUser);
+
+  // ---- ຊື້ຂາຍລົດ: ອະນຸມັດປະກາດ ----
+  async function loadCarSales() {
+    const res = await getJson(API + "?type=carsaleadmin&adminPin=" + encodeURIComponent(adminPin)).catch(() => null);
+    if (!res || !res.ok) { $("carMsg").textContent = "ໂຫຼດບໍ່ໄດ້"; return; }
+    const items = res.items || [];
+    $("carMsg").textContent = items.length ? "" : "ບໍ່ມີປະກາດລໍອະນຸມັດ";
+    $("carList").innerHTML = items.map((it) =>
+      '<div class="card"><div class="row"><b>' + esc(it.brand) + ' ' + esc(it.model) + ' ' + esc(it.year) + '</b><span class="tag">' + money(it.price) + '</span></div>' +
+      '<div class="muted">' + esc(it.name) + ' · ' + esc(it.phone) + ' · ' + esc([it.province, it.district].filter(Boolean).join(' · ')) + '</div>' +
+      '<div class="gal" style="display:flex;gap:6px;overflow-x:auto">' + (it.photos || []).map((u) => '<img src="' + esc(u) + '" style="width:120px;height:90px;object-fit:cover;border-radius:8px">').join("") + '</div>' +
+      (it.video ? '<video controls playsinline preload="metadata" src="' + esc(it.video) + '" style="width:100%;border-radius:8px;margin-top:6px"></video>' : '<div class="muted">ບໍ່ມີວີດິໂອ</div>') +
+      '<div class="muted" style="white-space:pre-wrap">' + esc(it.detail) + '</div>' +
+      '<button onclick="carSet(\'' + esc(it.id) + '\',\'approve\')">✔ ອະນຸມັດ</button>' +
+      '<button class="bad" onclick="carSet(\'' + esc(it.id) + '\',\'reject\')">✖ ປະຕິເສດ</button></div>'
+    ).join("");
+  }
+  async function carSet(id, action) {
+    const res = await post({ type: "carsaleset", adminPin: adminPin, id: id, action: action }).catch(() => null);
+    if (res && res.ok) { flash(action === "approve" ? "ອະນຸມັດແລ້ວ" : "ປະຕິເສດແລ້ວ"); loadCarSales(); }
+    else flash("ບໍ່ສຳເລັດ, ລອງໃໝ່");
+  }
+  window.carSet = carSet;
   $("btnLogin").addEventListener("click", login);
   $("btnLogout").addEventListener("click", logout);
   $("qrFile").addEventListener("change", onQrChosen);
