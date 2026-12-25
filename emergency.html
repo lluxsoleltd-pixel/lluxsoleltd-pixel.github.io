@@ -58,11 +58,17 @@
   <div class="small" id="gpsMsg"></div>
 
   <div class="sec">ເຈົ້າໜ້າທີ່ປ້ອງກັນຄວາມສະຫງົບ (ຕຳຫຼວດ)</div>
-  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-    <div><label for="pProv">ແຂວງ</label><select id="pProv"><option value="">ເລືອກແຂວງ</option></select></div>
-    <div><label for="pDist">ເມືອງ</label><select id="pDist"><option value="">ເລືອກເມືອງ</option></select></div>
+  <button type="button" class="item" id="policeToggle" style="width:100%;text-align:left;background:#fff;cursor:pointer;font:inherit">
+    <div class="ic">👮</div>
+    <div><div class="t">ເບີຕຳຫຼວດ ຕາມແຂວງ ແລະ ເມືອງ</div><div class="d">ກົດເພື່ອເລືອກແຂວງ ແລະ ເມືອງຂອງທ່ານ</div></div>
+  </button>
+  <div id="policePanel" class="hidden">
+    <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+      <div><label for="pProv">ແຂວງ</label><select id="pProv"><option value="">ເລືອກແຂວງ</option></select></div>
+      <div><label for="pDist">ເມືອງ</label><select id="pDist"><option value="">ເລືອກເມືອງ</option></select></div>
+    </div>
+    <div id="policeBox"></div>
   </div>
-  <div id="policeBox"></div>
 
   <div class="sec">ບໍລິການໃຫ້ເລືອດ ແລະ ບໍລິຈາກເລືອດ (ບໍ່ເສຍຄ່າ)</div>
   <a class="item" href="blood.html"><div class="ic">🩸</div><div><div class="t">ຂໍເລືອດດ່ວນ, ລົງທະບຽນຜູ້ບໍລິຈາກ</div><div class="d">ເບິ່ງເບີສູນອົງການກາແດງໃກ້ທ່ານ</div></div></a>
@@ -220,6 +226,9 @@
     geo = (r && r.geo) || [];
     pProv.innerHTML = '<option value="">ເລືອກແຂວງ</option>' + geo.map((g) => '<option>' + esc(g.p) + '</option>').join("");
   }).catch(() => {});
+  document.getElementById("policeToggle").addEventListener("click", function () {
+    document.getElementById("policePanel").classList.toggle("hidden");
+  });
   pProv.addEventListener("change", function () {
     pDist.innerHTML = '<option value="">ເລືອກເມືອງ</option>' + distsOf(pProv.value).map((d) => '<option>' + esc(d) + '</option>').join("");
     loadPolice();
