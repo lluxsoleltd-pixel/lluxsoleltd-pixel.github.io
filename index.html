@@ -132,6 +132,9 @@
         <label class="muted small">ຮູບສິນຄ້າ (ເລືອກໄດ້ຫຼາຍຮູບ ແລ້ວເລືອກສີໃຫ້ແຕ່ລະຮູບ)</label>
         <input id="mImg" type="file" accept="image/*" multiple>
         <div id="imgTags"></div>
+        <label class="muted small">ວີດິໂອສິນຄ້າ (ບໍ່ບັງຄັບ, ສູງສຸດ 3 ນາທີ / 100 MB)</label>
+        <input id="mVideo" type="file" accept="video/*">
+        <div class="muted small" id="mVideoNow"></div>
         <button id="mSave">ບັນທຶກສິນຄ້າ</button>
         <button id="mCancel" class="secondary hidden">ຍົກເລີກການແກ້ໄຂ</button>
         <p id="mMsg" class="muted small"></p>
@@ -792,6 +795,8 @@
     $("mWeight").value = "";
     $("mCbm").value = "";
     $("mImg").value = "";
+    if ($("mVideo")) $("mVideo").value = "";
+    if ($("mVideoNow")) $("mVideoNow").textContent = "";
     $("mColors").value = "";
     $("mSizes").value = "";
     pendingImgs = [];
@@ -963,7 +968,19 @@
         failed++;
       }
     }
-    if (failed) msgTxt = "ບັນທຶກສິນຄ້າແລ້ວ ແຕ່ອັບໂຫຼດຮູບບໍ່ໄດ້ " + failed + " ຮູບ";
+    const vFile = $("mVideo").files && $("mVideo").files[0];
+    if (vFile) {
+      try {
+        $("mMsg").textContent = "ກຳລັງອັບໂຫຼດວີດິໂອ...";
+        const r = await LluxMedia.upload(vFile, "video", function (p) { $("mMsg").textContent = "ກຳລັງອັບໂຫຼດວີດິໂອ " + Math.round(p * 100) + "%"; });
+        const v = await apiPost({ type: "menuvideo", shopName: session.shopName, pin: session.pin, row: row, fileId: r.fileId });
+        if (!v || !v.ok) failed++;
+      } catch (e) {
+        failed++;
+        msgTxt = "ບັນທຶກສິນຄ້າແລ້ວ ແຕ່ອັບໂຫຼດວີດິໂອບໍ່ໄດ້: " + (e.message === "size" ? "ໄຟລ໌ໃຫຍ່ເກີນ" : e.message === "duration" ? "ວີດິໂອຍາວເກີນ 3 ນາທີ" : "ເນັດຂາດ, ລອງໃໝ່");
+      }
+    }
+    if (failed && msgTxt === "ບັນທຶກແລ້ວ") msgTxt = "ບັນທຶກສິນຄ້າແລ້ວ ແຕ່ອັບໂຫຼດບໍ່ໄດ້ " + failed + " ລາຍການ";
     resetForm();
     await loadMenu();
     $("mMsg").textContent = msgTxt;
@@ -1273,5 +1290,7 @@
   } catch (e) { /* ບໍ່ມີຂໍ້ມູນທີ່ບັນທຶກໄວ້ */ }
 </script>
 <script src="partner-reg.js" data-service="shop" defer></script>
+<script src="llux-media.js"></script>
+<script>LluxMedia.init("https://script.google.com/macros/s/AKfycbySjDcvpFS8AD4NkOGlv06LQfTWQ9WBCxh72XM8d-TNI4yRsyaIkMz_lg78DN0ccqSaBQ/exec");</script>
 </body>
 </html>
