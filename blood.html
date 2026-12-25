@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLUX-e ບໍລິການໃຫ້ເລືອດ</title>
+<style>
+  :root { --text:#1d2330; --muted:#6b7385; --line:#e3e6ec; --red:#d62828; --green:#1f8a4c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--text); font-family:system-ui,-apple-system,"Noto Sans Lao",sans-serif; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px 16px 60px; }
+  .top { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .back { width:40px; height:40px; border-radius:12px; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; text-decoration:none; color:var(--text); font-size:20px; }
+  h1 { font-size:20px; margin:0; color:var(--red); }
+  h2 { font-size:16px; margin:20px 0 8px; }
+  .free { background:#eef8f1; border:1px solid #bfe3cc; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.6; margin-bottom:12px; }
+  .card { border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; background:#fff; }
+  .card .t { font-weight:700; }
+  .muted { font-size:13px; color:var(--muted); margin-top:3px; }
+  .tag { display:inline-block; font-size:12px; background:#fde8e8; color:var(--red); padding:2px 8px; border-radius:999px; margin-left:6px; }
+  .btns { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .btn { padding:10px 12px; border-radius:10px; border:0; background:var(--green); color:#fff; font-weight:700; font-size:14px; text-decoration:none; cursor:pointer; }
+  .btn.red { background:var(--red); }
+  .btn.ghost { background:#fff; color:var(--green); border:1px solid var(--green); }
+  input, select, textarea { width:100%; padding:11px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--text); margin-bottom:8px; font-family:inherit; }
+  label { font-size:13px; color:var(--muted); display:block; margin:4px 0; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .chk { display:flex; gap:8px; align-items:flex-start; font-size:13px; color:var(--muted); margin:6px 0 10px; }
+  .msg { font-size:14px; color:var(--muted); min-height:20px; margin:6px 0; }
+  details { border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:12px; }
+  summary { font-weight:700; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="emergency.html" aria-label="ກັບ">‹</a>
+    <h1>ບໍລິການໃຫ້ເລືອດ</h1>
+  </div>
+  <div class="free">ບໍລິການນີ້ເປັນການອາສາ ບໍ່ເສຍຄ່າ ແລະ ບໍ່ມີການຄິດເປີເຊັນ ຫຼື ຄ່າໃຊ້ຈ່າຍໃດໆ.</div>
+
+  <div class="row2">
+    <select id="fProv"><option value="">ທຸກແຂວງ</option></select>
+    <select id="fDist"><option value="">ທຸກເມືອງ</option></select>
+  </div>
+  <select id="fType"><option value="">ທຸກກຸ່ມເລືອດ</option></select>
+
+  <h2>1. ສູນ / ອົງການກາແດງໃກ້ທ່ານ</h2>
+  <div id="rcList"></div>
+
+  <h2>2. ຂໍເລືອດດ່ວນ</h2>
+  <div id="reqList"></div>
+  <details>
+    <summary>ໂພສຂໍເລືອດດ່ວນ</summary>
+    <label>ກຸ່ມເລືອດທີ່ຕ້ອງການ</label>
+    <select id="rType"></select>
+    <label>ໂຮງໝໍ / ສະຖານທີ່</label><input id="rHosp">
+    <div class="row2">
+      <div><label>ແຂວງ</label><select id="rProv"></select></div>
+      <div><label>ເມືອງ</label><select id="rDist"></select></div>
+    </div>
+    <div class="row2">
+      <div><label>ຈຳນວນຖົງ</label><input id="rUnits" inputmode="numeric"></div>
+      <div><label>ຊື່ຜູ້ຕິດຕໍ່</label><input id="rName"></div>
+    </div>
+    <label>ເບີຕິດຕໍ່</label><input id="rPhone" type="tel" inputmode="tel">
+    <label>ໝາຍເຫດ</label><textarea id="rNote" rows="2"></textarea>
+    <button class="btn red" id="rSend">ສົ່ງຄຳຂໍ</button>
+    <div class="msg" id="rMsg"></div>
+  </details>
+
+  <h2>3. ຜູ້ພ້ອມໃຫ້ເລືອດ</h2>
+  <div id="donorList"></div>
+  <details>
+    <summary>ລົງທະບຽນເປັນຜູ້ບໍລິຈາກ</summary>
+    <label>ຊື່</label><input id="dName">
+    <label>ເບີໂທ</label><input id="dPhone" type="tel" inputmode="tel">
+    <label>ກຸ່ມເລືອດ</label><select id="dType"></select>
+    <div class="row2">
+      <div><label>ແຂວງ</label><select id="dProv"></select></div>
+      <div><label>ເມືອງ</label><select id="dDist"></select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="dConsent" style="width:auto;margin:0"> ຂ້ອຍຍິນຍອມໃຫ້ຊື່ ແລະ ເບີໂທຂອງຂ້ອຍສະແດງໃຫ້ຜູ້ທີ່ຕ້ອງການເລືອດເຫັນ.</label>
+    <button class="btn" id="dSend">ລົງທະບຽນ</button>
+    <div class="msg" id="dMsg"></div>
+  </details>
+</div>
+
+<script>
+(function () {
+  const API = "https://script.google.com/macros/s/AKfycbySjDcvpFS8AD4NkOGlv06LQfTWQ9WBCxh72XM8d-TNI4yRsyaIkMz_lg78DN0ccqSaBQ/exec";
+  const TYPES = ["A+","A-","B+","B-","AB+","AB-","O+","O-"];
+  const $ = (id) => document.getElementById(id);
+  let geo = [];
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+  async function getJson(url) { return (await fetch(url, { cache: "no-store" })).json(); }
+  async function post(body) { return (await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })).json(); }
+  function distsOf(p) { const g = geo.find((x) => x.p === p); return g ? g.d : []; }
+  function fillSel(sel, list, first) { sel.innerHTML = first + list.map((x) => "<option>" + esc(x) + "</option>").join(""); }
+
+  TYPES.forEach(function (t) {
+    ["fType", "rType", "dType"].forEach(function (id) { $(id).insertAdjacentHTML("beforeend", "<option>" + t + "</option>"); });
+  });
+  $("fType").innerHTML = '<option value="">ທຸກກຸ່ມເລືອດ</option>' + TYPES.map(function (t) { return "<option>" + t + "</option>"; }).join("");
+  $("rType").innerHTML = TYPES.map(function (t) { return "<option>" + t + "</option>"; }).join("");
+  $("dType").innerHTML = TYPES.map(function (t) { return "<option>" + t + "</option>"; }).join("");
+
+  fetch(API + "?type=geo").then((r) => r.json()).then((r) => {
+    geo = (r && r.geo) || [];
+    fillSel($("fProv"), geo.map((g) => g.p), '<option value="">ທຸກແຂວງ</option>');
+    fillSel($("rProv"), geo.map((g) => g.p), "<option value=''>ເລືອກແຂວງ</option>");
+    fillSel($("dProv"), geo.map((g) => g.p), "<option value=''>ເລືອກແຂວງ</option>");
+    load();
+  }).catch(function () { load(); });
+  $("fProv").addEventListener("change", function () { fillSel($("fDist"), distsOf($("fProv").value), '<option value="">ທຸກເມືອງ</option>'); load(); });
+  $("fDist").addEventListener("change", load);
+  $("fType").addEventListener("change", load);
+  $("rProv").addEventListener("change", function () { fillSel($("rDist"), distsOf($("rProv").value), "<option value=''>ເລືອກເມືອງ</option>"); });
+  $("dProv").addEventListener("change", function () { fillSel($("dDist"), distsOf($("dProv").value), "<option value=''>ເລືອກເມືອງ</option>"); });
+
+  function tel(p) { return '<a class="btn ghost" href="tel:' + esc(p) + '">ໂທ ' + esc(p) + '</a>'; }
+
+  async function load() {
+    const q = new URLSearchParams({ province: $("fProv").value, district: $("fDist").value, bloodType: $("fType").value });
+    const b = await getJson(API + "?type=blood&" + q.toString()).catch(function () { return null; });
+    const rc = await getJson(API + "?type=contacts&" + new URLSearchParams({ type: "redcross", province: $("fProv").value, district: $("fDist").value }).toString()).catch(function () { return null; });
+
+    $("rcList").innerHTML = rc && rc.items && rc.items.length
+      ? rc.items.map(function (x) { return '<div class="card"><div class="t">' + esc(x.unitName) + '</div>' + (x.note ? '<div class="muted">' + esc(x.note) + '</div>' : '') + '<div class="btns">' + tel(x.phone) + '</div></div>'; }).join("")
+      : '<div class="card muted">ຍັງບໍ່ມີເບີສູນກາແດງໃນເຂດນີ້. ສາມາດໂທສອບຖາມຫ້ອງການກາແດງແຂວງໄດ້.</div>';
+
+    if (!b || !b.ok) { $("reqList").innerHTML = '<div class="card muted">ໂຫຼດບໍ່ໄດ້, ລອງໃໝ່</div>'; $("donorList").innerHTML = ""; return; }
+    $("reqList").innerHTML = b.requests.length ? b.requests.map(function (r) {
+      return '<div class="card"><div class="t">ຕ້ອງການເລືອດ ' + esc(r.bloodType) + '<span class="tag">' + r.units + ' ຖົງ</span></div>' +
+        '<div class="muted">' + esc(r.hospital) + ' · ' + esc([r.province, r.district].filter(Boolean).join(" · ")) + '</div>' +
+        (r.note ? '<div class="muted">' + esc(r.note) + '</div>' : '') +
+        '<div class="muted">ຜູ້ຕິດຕໍ່: ' + esc(r.contactName) + '</div>' +
+        '<div class="btns">' + tel(r.contactPhone) + '</div></div>';
+    }).join("") : '<div class="card muted">ຍັງບໍ່ມີຄຳຂໍເລືອດດ່ວນ</div>';
+
+    $("donorList").innerHTML = b.donors.length ? b.donors.map(function (d) {
+      return '<div class="card"><div class="t">' + esc(d.name) + '<span class="tag" style="background:#e8f5ee;color:#1f8a4c">' + esc(d.bloodType) + '</span></div>' +
+        '<div class="muted">' + esc([d.province, d.district].filter(Boolean).join(" · ")) + '</div>' +
+        '<div class="btns">' + tel(d.phone) + '</div></div>';
+    }).join("") : '<div class="card muted">ຍັງບໍ່ມີຜູ້ລົງທະບຽນໃນເຂດນີ້</div>';
+  }
+
+  $("rSend").addEventListener("click", async function () {
+    const body = { type: "bloodrequest", bloodType: $("rType").value, hospital: $("rHosp").value.trim(), province: $("rProv").value,
+      district: $("rDist").value, units: $("rUnits").value.replace(/\D/g, ""), contactName: $("rName").value.trim(),
+      contactPhone: $("rPhone").value.trim(), note: $("rNote").value.trim() };
+    const res = await post(body).catch(function () { return null; });
+    if (res && res.ok) { $("rMsg").textContent = "ສົ່ງຄຳຂໍແລ້ວ ຜູ້ບໍລິຈາກຈະເຫັນໃນໜ້ານີ້"; load(); }
+    else $("rMsg").textContent = ({ phone: "ເບີບໍ່ຖືກຕ້ອງ", units: "ຈຳນວນຖົງ 1-50", hospital: "ໃສ່ໂຮງໝໍ / ສະຖານທີ່", name: "ໃສ່ຊື່ຜູ້ຕິດຕໍ່" })[res && res.reason] || "ບໍ່ສຳເລັດ, ລອງໃໝ່";
+  });
+
+  $("dSend").addEventListener("click", async function () {
+    const body = { type: "blooddonor", name: $("dName").value.trim(), phone: $("dPhone").value.trim(), bloodType: $("dType").value,
+      province: $("dProv").value, district: $("dDist").value, consent: $("dConsent").checked };
+    const res = await post(body).catch(function () { return null; });
+    if (res && res.ok) { $("dMsg").textContent = "ລົງທະບຽນແລ້ວ. ຂອບໃຈທີ່ພ້ອມຊ່ວຍ"; load(); }
+    else $("dMsg").textContent = ({ consent: "ກະລຸນາຍິນຍອມກ່ອນ", phone: "ເບີບໍ່ຖືກຕ້ອງ", name: "ໃສ່ຊື່", exists: "ເບີນີ້ລົງທະບຽນແລ້ວ" })[res && res.reason] || "ບໍ່ສຳເລັດ, ລອງໃໝ່";
+  });
+})();
+</script>
+</body>
+</html>

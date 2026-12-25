@@ -57,6 +57,12 @@
   <button type="button" class="gps" id="btnGps">ໃຊ້ຕຳແໜ່ງປັດຈຸບັນ ເພື່ອຮຽງຕາມໃກ້ທີ່ສຸດ</button>
   <div class="small" id="gpsMsg"></div>
 
+  <div class="sec">ເຈົ້າໜ້າທີ່ປ້ອງກັນຄວາມສະຫງົບ (ຕຳຫຼວດ)</div>
+  <div id="policeBox"><div class="small">ເລືອກແຂວງ ແລະ ເມືອງ ເພື່ອເບິ່ງເບີໜ່ວຍທີ່ໃກ້ທ່ານ</div></div>
+
+  <div class="sec">ບໍລິການໃຫ້ເລືອດ ແລະ ບໍລິຈາກເລືອດ (ບໍ່ເສຍຄ່າ)</div>
+  <a class="item" href="blood.html"><div class="ic">🩸</div><div><div class="t">ຂໍເລືອດດ່ວນ, ລົງທະບຽນຜູ້ບໍລິຈາກ</div><div class="d">ເບິ່ງເບີສູນອົງການກາແດງໃກ້ທ່ານ</div></div></a>
+
   <div id="cats"></div>
 </div>
 
@@ -196,6 +202,26 @@
     if (res && res.ok) $("reqMsg").textContent = "ສົ່ງຄຳຂໍແລ້ວ ລໍຖ້າຜູ້ໃຫ້ບໍລິການຮັບງານ. ຖ້າເປັນເຫດດ່ວນ ໃຫ້ໂທຫາເລີຍ.";
     else $("reqMsg").textContent = res && res.reason === "unavailable" ? "ຜູ້ໃຫ້ບໍລິການນີ້ບໍ່ໄດ້ເປີດຮັບງານແລ້ວ ລອງໃໝ່" : "ບໍ່ສຳເລັດ, ລອງໃໝ່";
   }
+})();
+</script>
+<script>
+(function () {
+  const API = "https://script.google.com/macros/s/AKfycbySjDcvpFS8AD4NkOGlv06LQfTWQ9WBCxh72XM8d-TNI4yRsyaIkMz_lg78DN0ccqSaBQ/exec";
+  const box = document.getElementById("policeBox");
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+  async function loadPolice() {
+    const prov = document.getElementById("prov").value, dist = document.getElementById("dist").value;
+    if (!prov) { box.innerHTML = '<div class="small">ເລືອກແຂວງ ແລະ ເມືອງ ເພື່ອເບິ່ງເບີໜ່ວຍທີ່ໃກ້ທ່ານ</div>'; return; }
+    const q = new URLSearchParams({ type: "contacts", province: prov, district: dist });
+    const r = await fetch(API + "?" + q.toString(), { cache: "no-store" }).then((x) => x.json()).catch(() => null);
+    if (!r || !r.ok) { box.innerHTML = '<div class="small">ໂຫຼດບໍ່ໄດ້</div>'; return; }
+    box.innerHTML = r.items.length ? r.items.map(function (x) {
+      return '<a class="item" href="tel:' + esc(x.phone) + '"><div class="ic">👮</div><div><div class="t">' + esc(x.unitName) +
+        '</div><div class="d">' + esc(x.phone) + (x.note ? ' · ' + esc(x.note) : '') + '</div></div></a>';
+    }).join("") : '<div class="small">ຍັງບໍ່ມີເບີໜ່ວຍໃນເຂດນີ້, ໃຫ້ໂທສອບຖາມເບີຫຼັກຂອງແຂວງ</div>';
+  }
+  document.getElementById("prov").addEventListener("change", loadPolice);
+  document.getElementById("dist").addEventListener("change", loadPolice);
 })();
 </script>
 </body>
