@@ -78,7 +78,10 @@
     </div>
     <div class="row2">
       <div><label>ປີ</label><input id="sYear" inputmode="numeric"></div>
-      <div><label>ລາຄາ (ກີບ)</label><input id="sPrice" inputmode="numeric"></div>
+      <div><label>ລາຄາ</label><input id="sPrice" inputmode="numeric"></div>
+    </div>
+    <div><label>ສະກຸນເງິນ</label>
+      <select id="sCur"><option value="LAK">ກີບ (LAK)</option><option value="THB">ບາດ (THB)</option><option value="USD">ໂດລາ (USD)</option></select>
     </div>
     <div class="row2">
       <div><label>ແຂວງ</label><select id="sProv"></select></div>
@@ -102,7 +105,12 @@
   let geo = [], items = [];
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
-  function money(n) { return Number(n || 0).toLocaleString("en-US") + " ກີບ"; }
+  const CUR = { LAK: { sym: " ກີບ", pre: false }, THB: { sym: "฿", pre: true }, USD: { sym: "$", pre: true } };
+  function money(n, cur) {
+    const c = CUR[cur] || CUR.LAK;
+    const num = Number(n || 0).toLocaleString("en-US");
+    return c.pre ? c.sym + num : num + c.sym;
+  }
   async function getJson(url) { return (await fetch(url, { cache: "no-store" })).json(); }
   async function post(body) {
     return (await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })).json();
@@ -136,7 +144,7 @@
       '<div class="card" data-i="' + i + '" style="cursor:pointer">' +
         (it.photos[0] ? '<img class="cover" src="' + esc(it.photos[0]) + '" alt="">' : '<div class="cover"></div>') +
         '<div class="body"><div class="title">' + esc(it.brand) + ' ' + esc(it.model) + (it.year ? ' (' + esc(it.year) + ')' : '') + '</div>' +
-        '<div class="price">' + money(it.price) + '</div>' +
+        '<div class="price">' + money(it.price, it.currency) + '</div>' +
         '<div class="muted">' + esc([it.province, it.district].filter(Boolean).join(' · ')) + (it.video ? ' · ມີວີດິໂອ' : '') + '</div></div></div>'
     ).join("");
   }
@@ -150,7 +158,7 @@
     $("dTitle").textContent = it.brand + " " + it.model;
     $("dPhotos").innerHTML = it.photos.map((u) => '<img src="' + esc(u) + '" alt="">').join("");
     $("dVideo").innerHTML = it.video ? '<video controls playsinline preload="metadata" src="' + esc(it.video) + '"></video>' : "";
-    $("dInfo").textContent = money(it.price) + " · ປີ " + (it.year || "-") + " · " + [it.province, it.district].filter(Boolean).join(" · ") + " · ຜູ້ຂາຍ: " + it.name;
+    $("dInfo").textContent = money(it.price, it.currency) + " · ປີ " + (it.year || "-") + " · " + [it.province, it.district].filter(Boolean).join(" · ") + " · ຜູ້ຂາຍ: " + it.name;
     $("dDetail").textContent = it.detail || "";
     $("dCall").href = "tel:" + it.phone;
     $("ovlDetail").classList.remove("hidden");
@@ -165,7 +173,7 @@
   async function submitSale() {
     const v = {
       name: $("sName").value.trim(), phone: $("sPhone").value.trim(), brand: $("sBrand").value.trim(), model: $("sModel").value.trim(),
-      year: $("sYear").value.trim(), price: $("sPrice").value.replace(/[^\d]/g, ""), province: $("sProv").value, district: $("sDist").value,
+      year: $("sYear").value.trim(), price: $("sPrice").value.replace(/[^\d]/g, ""), currency: $("sCur").value, province: $("sProv").value, district: $("sDist").value,
       detail: $("sDetail").value.trim()
     };
     if (!v.name || v.phone.replace(/\D/g, "").length < 8) return sMsg("ໃສ່ຊື່ ແລະ ເບີໂທໃຫ້ຖືກຕ້ອງ");
