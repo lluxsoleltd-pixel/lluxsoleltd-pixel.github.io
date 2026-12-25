@@ -45,6 +45,7 @@
     <button data-p="reg">ກວດລົງທະບຽນ</button>
     <button data-p="land">ທີ່ດິນ</button>
     <button data-p="car" class="hidden">ຊື້ຂາຍລົດ</button>
+    <button data-p="blood" class="hidden">ບໍລິການເລືອດ</button>
     <button data-p="team" class="hidden">ທີມງານ</button>
   </div>
 
@@ -81,6 +82,16 @@
   </div>
   <div id="panelReg" class="hidden"><iframe id="frameReg" class="panel" title="ກວດລົງທະບຽນ"></iframe></div>
   <div id="panelLand" class="hidden"><iframe id="frameLand" class="panel" title="ທີ່ດິນ"></iframe></div>
+  <div id="panelBlood" class="hidden">
+    <div class="card">
+      <h2>ຄຳຂໍເລືອດດ່ວນທີ່ເປີດຢູ່</h2>
+      <div class="muted">ກົດປິດເມື່ອໄດ້ເລືອດແລ້ວ ຫຼື ຄຳຂໍບໍ່ໃຊ້ແລ້ວ.</div>
+      <div class="msg" id="bloodMsg"></div>
+    </div>
+    <div id="bloodReqList"></div>
+    <div class="card"><h2>ຜູ້ບໍລິຈາກທີ່ສະແດງຢູ່</h2></div>
+    <div id="bloodDonorList"></div>
+  </div>
   <div id="panelCar" class="hidden">
     <div class="card">
       <h2>ລາຍການຊື້ຂາຍລົດລໍອະນຸມັດ</h2>
@@ -174,9 +185,9 @@
     const m = window.me || {};
     $("loginBox").classList.add("hidden");
     $("mtabs").classList.remove("hidden");
-    const perm = { ledger: !!m.ledger, reg: !!m.reg, land: !!m.land, car: !!m.car, team: !!m.owner };
+    const perm = { ledger: !!m.ledger, reg: !!m.reg, land: !!m.land, car: !!m.car, blood: !!m.reg, team: !!m.owner };
     Object.keys(perm).forEach((k) => document.querySelector('#mtabs [data-p="' + k + '"]').classList.toggle("hidden", !perm[k]));
-    const first = ["ledger", "reg", "land", "car", "team"].find((k) => perm[k]) || "ledger";
+    const first = ["ledger", "reg", "land", "car", "blood", "team"].find((k) => perm[k]) || "ledger";
     showPanel(first);
     if (first === "ledger") showTab(currentTab());
   }
@@ -324,6 +335,8 @@
     $("panelLand").classList.toggle("hidden", p !== "land");
     $("panelTeam").classList.toggle("hidden", p !== "team");
     $("panelCar").classList.toggle("hidden", p !== "car");
+    $("panelBlood").classList.toggle("hidden", p !== "blood");
+    if (p === "blood") loadBlood();
     if (p === "team") loadTeam();
     if (p === "car") loadCarSales();
     if (p === "reg" && !$("frameReg").getAttribute("src")) $("frameReg").src = "register-admin.html?embed=1";
@@ -429,6 +442,30 @@
     else flash("ບໍ່ສຳເລັດ, ລອງໃໝ່");
   }
   window.carSet = carSet;
+
+  async function loadBlood() {
+    const res = await getJson(API + "?type=bloodadmin&adminPin=" + encodeURIComponent(adminPin)).catch(() => null);
+    if (!res || !res.ok) { $("bloodMsg").textContent = "ໂຫຼດບໍ່ໄດ້"; return; }
+    $("bloodReqList").innerHTML = res.requests.length ? res.requests.map((r) =>
+      '<div class="card"><div class="row"><b>ຕ້ອງການ ' + esc(r.bloodType) + ' · ' + r.units + ' ຖົງ</b></div>' +
+      '<div class="muted">' + esc(r.hospital) + ' · ' + esc([r.province, r.district].filter(Boolean).join(' · ')) + '</div>' +
+      '<div class="muted">' + esc(r.contactName) + ' · ' + esc(r.contactPhone) + '</div>' +
+      (r.note ? '<div class="muted" style="white-space:pre-wrap">' + esc(r.note) + '</div>' : '') +
+      '<button onclick="bloodAct(\'closeReq\',\'' + esc(r.id) + '\')">✔ ປິດຄຳຂໍ</button></div>'
+    ).join("") : '<div class="card muted">ບໍ່ມີຄຳຂໍເປີດຢູ່</div>';
+    $("bloodDonorList").innerHTML = res.donors.length ? res.donors.map((d) =>
+      '<div class="card"><div class="row"><b>' + esc(d.name) + ' · ' + esc(d.bloodType) + '</b></div>' +
+      '<div class="muted">' + esc(d.phone) + ' · ' + esc([d.province, d.district].filter(Boolean).join(' · ')) + '</div>' +
+      '<button class="bad" onclick="bloodAct(\'removeDonor\',\'' + esc(d.id) + '\')">✖ ເອົາອອກຈາກລາຍການ</button></div>'
+    ).join("") : '<div class="card muted">ບໍ່ມີຜູ້ບໍລິຈາກ</div>';
+  }
+  async function bloodAct(action, id) {
+    if (!confirm(action === 'closeReq' ? 'ປິດຄຳຂໍນີ້?' : 'ເອົາຜູ້ບໍລິຈາກນີ້ອອກຈາກລາຍການ?')) return;
+    const res = await post({ type: "bloodadmin", adminPin: adminPin, action: action, id: id }).catch(() => null);
+    if (res && res.ok) { $("bloodMsg").textContent = "ສຳເລັດ"; loadBlood(); }
+    else $("bloodMsg").textContent = "ບໍ່ສຳເລັດ, ລອງໃໝ່";
+  }
+  window.bloodAct = bloodAct;
   $("btnLogin").addEventListener("click", login);
   $("btnLogout").addEventListener("click", logout);
   $("qrFile").addEventListener("change", onQrChosen);
