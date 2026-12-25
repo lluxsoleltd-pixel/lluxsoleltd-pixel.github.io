@@ -58,7 +58,11 @@
   <div class="small" id="gpsMsg"></div>
 
   <div class="sec">ເຈົ້າໜ້າທີ່ປ້ອງກັນຄວາມສະຫງົບ (ຕຳຫຼວດ)</div>
-  <div id="policeBox"><div class="small">ເລືອກແຂວງ ແລະ ເມືອງ ເພື່ອເບິ່ງເບີໜ່ວຍທີ່ໃກ້ທ່ານ</div></div>
+  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+    <div><label for="pProv">ແຂວງ</label><select id="pProv"><option value="">ເລືອກແຂວງ</option></select></div>
+    <div><label for="pDist">ເມືອງ</label><select id="pDist"><option value="">ເລືອກເມືອງ</option></select></div>
+  </div>
+  <div id="policeBox"></div>
 
   <div class="sec">ບໍລິການໃຫ້ເລືອດ ແລະ ບໍລິຈາກເລືອດ (ບໍ່ເສຍຄ່າ)</div>
   <a class="item" href="blood.html"><div class="ic">🩸</div><div><div class="t">ຂໍເລືອດດ່ວນ, ລົງທະບຽນຜູ້ບໍລິຈາກ</div><div class="d">ເບິ່ງເບີສູນອົງການກາແດງໃກ້ທ່ານ</div></div></a>
@@ -208,20 +212,30 @@
 (function () {
   const API = "https://script.google.com/macros/s/AKfycbySjDcvpFS8AD4NkOGlv06LQfTWQ9WBCxh72XM8d-TNI4yRsyaIkMz_lg78DN0ccqSaBQ/exec";
   const box = document.getElementById("policeBox");
+  const pProv = document.getElementById("pProv"), pDist = document.getElementById("pDist");
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+  let geo = [];
+  function distsOf(p) { const g = geo.find((x) => x.p === p); return g ? g.d : []; }
+  fetch(API + "?type=geo", { cache: "no-store" }).then((r) => r.json()).then((r) => {
+    geo = (r && r.geo) || [];
+    pProv.innerHTML = '<option value="">ເລືອກແຂວງ</option>' + geo.map((g) => '<option>' + esc(g.p) + '</option>').join("");
+  }).catch(() => {});
+  pProv.addEventListener("change", function () {
+    pDist.innerHTML = '<option value="">ເລືອກເມືອງ</option>' + distsOf(pProv.value).map((d) => '<option>' + esc(d) + '</option>').join("");
+    loadPolice();
+  });
+  pDist.addEventListener("change", loadPolice);
   async function loadPolice() {
-    const prov = document.getElementById("prov").value, dist = document.getElementById("dist").value;
-    if (!prov) { box.innerHTML = '<div class="small">ເລືອກແຂວງ ແລະ ເມືອງ ເພື່ອເບິ່ງເບີໜ່ວຍທີ່ໃກ້ທ່ານ</div>'; return; }
+    const prov = pProv.value, dist = pDist.value;
+    if (!prov) { box.innerHTML = ""; return; }
     const q = new URLSearchParams({ type: "contacts", province: prov, district: dist });
     const r = await fetch(API + "?" + q.toString(), { cache: "no-store" }).then((x) => x.json()).catch(() => null);
-    if (!r || !r.ok) { box.innerHTML = '<div class="small">ໂຫຼດບໍ່ໄດ້</div>'; return; }
+    if (!r || !r.ok) { box.innerHTML = '<div class="small">ໂຫຼດບໍ່ໄດ້, ລອງໃໝ່</div>'; return; }
     box.innerHTML = r.items.length ? r.items.map(function (x) {
       return '<a class="item" href="tel:' + esc(x.phone) + '"><div class="ic">👮</div><div><div class="t">' + esc(x.unitName) +
         '</div><div class="d">' + esc(x.phone) + (x.note ? ' · ' + esc(x.note) : '') + '</div></div></a>';
-    }).join("") : '<div class="small">ຍັງບໍ່ມີເບີໜ່ວຍໃນເຂດນີ້, ໃຫ້ໂທສອບຖາມເບີຫຼັກຂອງແຂວງ</div>';
+    }).join("") : '<div class="small">ຍັງບໍ່ມີເບີໜ່ວຍໃນເຂດນີ້</div>';
   }
-  document.getElementById("prov").addEventListener("change", loadPolice);
-  document.getElementById("dist").addEventListener("change", loadPolice);
 })();
 </script>
 </body>
