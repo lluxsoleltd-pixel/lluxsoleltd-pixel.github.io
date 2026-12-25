@@ -135,6 +135,7 @@
         <label class="muted small">ວີດິໂອສິນຄ້າ (ບໍ່ບັງຄັບ, ສູງສຸດ 3 ນາທີ / 100 MB)</label>
         <input id="mVideo" type="file" accept="video/*">
         <div class="muted small" id="mVideoNow"></div>
+        <button type="button" class="secondary hidden" id="mVideoDel">ລຶບວີດິໂອສິນຄ້ານີ້</button>
         <button id="mSave">ບັນທຶກສິນຄ້າ</button>
         <button id="mCancel" class="secondary hidden">ຍົກເລີກການແກ້ໄຂ</button>
         <p id="mMsg" class="muted small"></p>
@@ -803,7 +804,7 @@
     $("mCbm").value = "";
     $("mImg").value = "";
     if ($("mVideo")) $("mVideo").value = "";
-    if ($("mVideoNow")) $("mVideoNow").textContent = "";
+    if ($("mVideoNow")) setVideoState(false);
     $("mColors").value = "";
     $("mSizes").value = "";
     pendingImgs = [];
@@ -816,8 +817,19 @@
     $("mSave").disabled = false;
   }
 
+  function setVideoState(has) {
+    $("mVideoNow").textContent = has ? "ສິນຄ້ານີ້ມີວີດິໂອແລ້ວ (ເລືອກໄຟລ໌ໃໝ່ເພື່ອປ່ຽນ, ຫຼື ກົດລຶບ)" : "ຍັງບໍ່ມີວີດິໂອ";
+    $("mVideoDel").classList.toggle("hidden", !has);
+  }
+  $("mVideoDel").onclick = async function () {
+    if (!editingRow || !confirm("ລຶບວີດິໂອຂອງສິນຄ້ານີ້?")) return;
+    const res = await apiPost({ type: "menuvideo", shopName: session.shopName, pin: session.pin, row: editingRow, fileId: "" }).catch(function () { return null; });
+    if (res && res.ok) { setVideoState(false); $("mMsg").textContent = "ລຶບວີດິໂອແລ້ວ"; }
+    else $("mMsg").textContent = "ລຶບບໍ່ໄດ້, ລອງໃໝ່";
+  };
   function startEdit(it) {
     editingRow = it.row;
+    setVideoState(!!it.videoId);
     $("mName").value = it.itemName;
     $("mPrice").value = it.price;
     $("mCat").value = catOf(it) || MENU_CATS[0];
