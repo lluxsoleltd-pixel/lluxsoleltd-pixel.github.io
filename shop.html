@@ -156,6 +156,10 @@
       <div class="stat"><b id="stStore">-</b>ໜ້າຮ້ານ</div>
       <div class="stat"><b id="stPrep">-</b>ເວລາຕຽມ (ນາທີ)</div>
     </div>
+    <div class="sec" id="videoSec">
+      <h2>ວີດິໂອແນະນຳ</h2>
+      <div id="shopVideos"></div>
+    </div>
     <div class="sec">
       <h2>ລາຍລະອຽດທຸລະກິດ</h2>
       <div class="table" id="biz"></div>
@@ -390,6 +394,12 @@
     renderHome();
     renderProducts();
     if (profile) $("biz").innerHTML = bizRows(profile);
+    if (profile) {
+      const vids = profile.videos || [];
+      $("shopVideos").innerHTML = vids.length ? vids.map(function (v) {
+        return '<video controls playsinline preload="metadata" src="' + esc(v.url) + '" style="width:100%;border-radius:12px;margin-bottom:8px;background:#000"></video>';
+      }).join("") : '<p class="muted">ຍັງບໍ່ມີວີດິໂອແນະນຳ</p>';
+    }
   }
 
   // ===== ຄະແນນ ແລະ ຄວາມຄິດເຫັນ (ສາທາລະນະ) =====
